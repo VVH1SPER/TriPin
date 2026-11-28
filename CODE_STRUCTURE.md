@@ -30,7 +30,8 @@ TriPin/
 ├── SPEC.md                               # Funkčná špecifikácia
 ├── Product_Backlog.md                    # Produktový backlog
 ├── project.md                            # Produktový prehľad a MVP
-└── project_prompt.md                     # Pôvodné zadanie projektu
+├── project_prompt.md                     # Pôvodné zadanie projektu
+└── IMPLEMENTATION_STATUS.md              # Aktuálny stav implementácie a známe problémy
 ```
 
 ## Android modul `App/app`
