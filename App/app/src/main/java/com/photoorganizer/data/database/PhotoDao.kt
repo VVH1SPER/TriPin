@@ -16,6 +16,9 @@ interface PhotoDao {
     @Query("SELECT * FROM photos WHERE folderId = :folderId ORDER BY createdAt DESC")
     fun getPhotosByFolder(folderId: Long): Flow<List<PhotoEntity>>
 
+    @Query("SELECT * FROM photos WHERE folderId = :folderId")
+    suspend fun getPhotosByFolderOnce(folderId: Long): List<PhotoEntity>
+
     @Query("SELECT * FROM photos WHERE id = :photoId")
     suspend fun getPhotoById(photoId: String): PhotoEntity?
 

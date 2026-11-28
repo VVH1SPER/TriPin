@@ -18,6 +18,9 @@ interface FolderDao {
     @Query("SELECT * FROM folders WHERE parentId = :parentId ORDER BY name ASC")
     fun getChildFolders(parentId: Long?): Flow<List<FolderEntity>>
 
+    @Query("SELECT * FROM folders WHERE parentId = :parentId ORDER BY name ASC")
+    suspend fun getChildFoldersOnce(parentId: Long): List<FolderEntity>
+
     @Query("SELECT * FROM folders WHERE id = :folderId")
     suspend fun getFolderById(folderId: Long): FolderEntity?
 

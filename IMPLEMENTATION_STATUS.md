@@ -21,11 +21,11 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Zostavenie projektu | Hotové | Debug APK sa zostaví úspešne. |
 | Kamera | Čiastočne hotové | CameraX vytvorí fotografiu do cache a zobrazí náhľad. |
 | Opakované fotografovanie | Čiastočne hotové | Náhľad umožňuje návrat ku kamere, ale tok nemá úplné chybové stavy. |
-| Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a vytvorí sa záznam v Room. Rozmery súboru sa ukladajú ako `0`. |
-| Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a základné mazanie existujú v repository; hierarchická navigácia a úplné UI chýbajú. |
+| Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a vytvorí sa záznam v Room. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. |
+| Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie v repository existujú; systémová zložka je chránená, ale hierarchická navigácia a úplné UI chýbajú. |
 | Značky | Čiastočne hotové | Vytvorenie, mazanie a väzby s fotografiami existujú; úplná správa a vyhľadávanie AND/OR chýbajú. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v mriežke a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
-| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť a značky; mazanie nemá potvrdenie a chýbajú úpravy metadát. |
+| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť a značky; mazanie súboru je implementované, ale mazanie nemá potvrdenie a chýbajú úpravy metadát. |
 | Export | Nehotové | Tlačidlo existuje, ale akcia exportu nie je implementovaná. |
 | GPS súradnice | Nehotové | Polia `latitude` a `longitude` v modeli existujú, ale kamera polohu nezískava ani neodovzdáva. |
 | Mesto a krajina | Nehotové | Reverse geocoding ani ručné zadanie lokácie nie sú implementované. |
@@ -37,13 +37,13 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 
 ## Zistené technické problémy
 
-### Mazanie fotografie neudržiava súborový systém
+### Mazanie fotografie vyžaduje integračné testy
 
-Repository odstráni databázový záznam a väzby, ale predtým neodstráni súbor z `filesDir/photos`. Opakované mazanie preto môže zanechávať sirotené súbory a zaberať úložisko.
+Základný tok mazania teraz najprv dočasne presunie súbor, odstráni databázový záznam a následne odstráni dočasný súbor. Pri zlyhaní databázy sa súbor obnoví. Chýbajú však automatizované testy zlyhania súborového systému a správanie pri zlyhaní posledného odstránenia dočasného súboru treba ešte overiť.
 
-### Mazanie priečinka nemá overený deštruktívny tok
+### Mazanie priečinka vyžaduje UI potvrdenie a integračné testy
 
-DAO odstráni priečinok, ale aktuálny tok nepreukazuje rekurzívne odstránenie vnorených priečinkov, súborov fotografií a používateľského potvrdenia.
+Repository teraz prechádza strom vnorených priečinkov, maže súvisiace fotografie s ich súbormi a následne maže priečinky od najnižšej úrovne. UI stále nevyžaduje potvrdenie a chýbajú integračné testy pri zlyhaní uprostred operácie.
 
 ### Migrácia databázy je deštruktívna
 
@@ -59,8 +59,8 @@ Niektoré operácie prebiehajú vo ViewModel coroutine bez výsledkového stavu 
 
 ## Poradie ďalšej implementácie
 
-1. Opraviť konzistentné uloženie a mazanie súborov spolu s databázou.
-2. Dokončiť priečinky, potvrdenia mazania a hierarchickú navigáciu.
+1. Doplniť testy konzistentného uloženia a mazania súborov spolu s databázou.
+2. Doplniť potvrdenia mazania, hierarchickú navigáciu a integračné testy priečinkov.
 3. Dokončiť správu značiek a vyhľadávanie AND/OR.
 4. Pridať získanie GPS súradníc pri fotografovaní a bezpečné spracovanie oprávnenia.
 5. Pridať manuálnu lokáciu a stav `Lokácia neuvedená`.

@@ -8,6 +8,7 @@ import com.photoorganizer.model.PhotoTagCrossRef
 import com.photoorganizer.model.TagEntity
 import kotlinx.coroutines.flow.Flow
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 class PhotoRepository private constructor(
@@ -58,7 +59,22 @@ class PhotoRepository private constructor(
     }
 
     suspend fun deleteFolder(folderId: Long) {
-        folderDao.deleteFolder(folderId)
+        val folder = folderDao.getFolderById(folderId) ?: return
+        if (folder.isSystem) return
+
+        val foldersToDelete = collectFolderTree(folder)
+        for (currentFolder in foldersToDelete.asReversed()) {
+            val photos = photoDao.getPhotosByFolderOnce(currentFolder.id)
+            for (photo in photos) {
+                deletePhoto(photo.id)
+            }
+            folderDao.deleteFolder(currentFolder.id)
+        }
+    }
+
+    private suspend fun collectFolderTree(folder: FolderEntity): List<FolderEntity> {
+        val descendants = folderDao.getChildFoldersOnce(folder.id)
+        return listOf(folder) + descendants.flatMap { collectFolderTree(it) }
     }
 
     suspend fun createTag(name: String): TagEntity? {
@@ -120,9 +136,14 @@ class PhotoRepository private constructor(
             longitude = longitude
         )
 
-        photoDao.insertPhoto(photo)
-        if (tagIds.isNotEmpty()) {
-            photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+        try {
+            photoDao.insertPhoto(photo)
+            if (tagIds.isNotEmpty()) {
+                photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+            }
+        } catch (exception: Exception) {
+            targetFile.delete()
+            throw exception
         }
 
         return photo
@@ -147,8 +168,30 @@ class PhotoRepository private constructor(
     }
 
     suspend fun deletePhoto(photoId: String) {
-        photoDao.clearPhotoTags(photoId)
-        photoDao.deletePhotoById(photoId)
+        val photo = photoDao.getPhotoById(photoId) ?: return
+        val photoFile = getPhotoFile(photo)
+        val stagedFile = File(photoFile.parentFile, ".delete-${photo.id}-${UUID.randomUUID()}.tmp")
+
+        if (photoFile.exists() && !photoFile.renameTo(stagedFile)) {
+            throw IOException("Unable to stage photo file for deletion: ${photoFile.name}")
+        }
+
+        try {
+            photoDao.clearPhotoTags(photoId)
+            photoDao.deletePhotoById(photoId)
+        } catch (exception: Exception) {
+            if (stagedFile.exists() && !stagedFile.renameTo(photoFile)) {
+                throw IOException(
+                    "Database deletion failed and the photo file could not be restored: ${photoFile.name}",
+                    exception
+                )
+            }
+            throw exception
+        }
+
+        if (stagedFile.exists() && !stagedFile.delete()) {
+            throw IOException("Photo database record was deleted, but the file could not be removed: ${photoFile.name}")
+        }
     }
 
     suspend fun getFolderById(folderId: Long): FolderEntity? = folderDao.getFolderById(folderId)
