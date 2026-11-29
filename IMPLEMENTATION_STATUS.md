@@ -24,7 +24,7 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a vytvorí sa záznam v Room. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. |
 | Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI umožňuje otvoriť priečinok, vytvoriť vnorený priečinok, vrátiť sa späť a potvrdiť mazanie. Chýba samostatné plnohodnotné zobrazenie hierarchie. |
 | Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
-| Galéria | Čiastočne hotové | Fotografie sa zobrazujú v mriežke a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
+| Galéria | Čiastočne hotové | Fotografie sa zobrazujú v štvorcovej mriežke s orezaným náhľadom a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
 | Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice a značky; akcie Export a Delete sú v menu vpravo hore, ale chýbajú úpravy metadát. |
 | Export | Nehotové | Tlačidlo existuje, ale akcia exportu nie je implementovaná. |
 | GPS súradnice | Čiastočne hotové | Kamera žiada o presnú alebo približnú polohu, používa aktuálnu alebo poslednú známu polohu, umožňuje opakovať získanie polohy pred uložením a ukladá `latitude`/`longitude` pri fotografii. Chýba ešte testovanie odmietnutia oprávnenia na zariadení. |
