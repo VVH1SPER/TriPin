@@ -1,0 +1,110 @@
+package com.photoorganizer.data.repository
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.photoorganizer.data.database.PhotoOrganizerDatabase
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+class PhotoRepositoryTest {
+    private lateinit var context: Context
+    private lateinit var database: PhotoOrganizerDatabase
+    private lateinit var repository: PhotoRepository
+
+    @Before
+    fun setUp() {
+        context = ApplicationProvider.getApplicationContext()
+        database = Room.inMemoryDatabaseBuilder(
+            context,
+            PhotoOrganizerDatabase::class.java
+        ).allowMainThreadQueries().build()
+        repository = PhotoRepository(context, database)
+    }
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun saveAndDeletePhotoKeepsDatabaseAndFilesInSync() = runBlocking {
+        val folder = repository.ensureSystemFolder()
+        val sourceFile = File(context.cacheDir, "source-photo.jpg").apply {
+            writeText("test photo")
+        }
+
+        val photo = repository.savePhoto(sourceFile.path, folder.id, emptyList())
+
+        assertNotNull(photo)
+        val savedPhoto = requireNotNull(photo)
+        val savedFile = repository.getPhotoFile(savedPhoto)
+        assertTrue(savedFile.exists())
+        assertNotNull(database.photoDao().getPhotoById(savedPhoto.id))
+
+        repository.deletePhoto(savedPhoto.id)
+
+        assertNull(database.photoDao().getPhotoById(savedPhoto.id))
+        assertFalse(savedFile.exists())
+    }
+
+    @Test
+    fun deletingFolderRemovesDescendantPhotosAndFiles() = runBlocking {
+        val parent = repository.createFolder("Trips") ?: error("Parent folder was not created")
+        val child = repository.createFolder("Slovakia", parent.id)
+            ?: error("Child folder was not created")
+        val sourceFile = File(context.cacheDir, "nested-photo.jpg").apply {
+            writeText("nested test photo")
+        }
+        val photo = requireNotNull(repository.savePhoto(sourceFile.path, child.id, emptyList()))
+        val savedFile = repository.getPhotoFile(photo)
+
+        repository.deleteFolder(parent.id)
+
+        assertNull(database.folderDao().getFolderById(parent.id))
+        assertNull(database.folderDao().getFolderById(child.id))
+        assertNull(database.photoDao().getPhotoById(photo.id))
+        assertFalse(savedFile.exists())
+    }
+
+    @Test
+    fun tagsRejectDuplicatesAndSupportAnyAndAllFiltering() = runBlocking {
+        val folder = repository.ensureSystemFolder()
+        val travel = requireNotNull(repository.createTag("Travel"))
+        val beach = requireNotNull(repository.createTag("Beach"))
+
+        assertNull(repository.createTag(" travel "))
+
+        val firstSource = File(context.cacheDir, "first-photo.jpg").apply { writeText("first") }
+        val secondSource = File(context.cacheDir, "second-photo.jpg").apply { writeText("second") }
+        val firstPhoto = requireNotNull(
+            repository.savePhoto(firstSource.path, folder.id, listOf(travel.id, beach.id))
+        )
+        val secondPhoto = requireNotNull(
+            repository.savePhoto(secondSource.path, folder.id, listOf(travel.id))
+        )
+
+        val anyMatches = repository.getPhotoIdsForTags(listOf(travel.id, beach.id), matchAll = false)
+        val allMatches = repository.getPhotoIdsForTags(listOf(travel.id, beach.id), matchAll = true)
+
+        assertEquals(setOf(firstPhoto.id, secondPhoto.id), anyMatches.toSet())
+        assertEquals(setOf(firstPhoto.id), allMatches.toSet())
+
+        repository.renameTag(travel.id, "Trips")
+        assertEquals("Trips", repository.getTagsForPhoto(secondPhoto.id).single().name)
+
+        repository.deleteTag(beach.id)
+        assertEquals(listOf("Trips"), repository.getTagsForPhoto(firstPhoto.id).map { it.name })
+    }
+}

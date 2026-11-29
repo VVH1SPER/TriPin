@@ -7,7 +7,7 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 - Dátum: 2026-11-29
 - Projekt: Android aplikácia TriPin
 - Stav zostavenia: `App/gradlew.bat assembleDebug` prešiel úspešne
-- Testy: automatizované testy projektu neboli nájdené ani spustené
+- Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; pridané repository testy pre fotografie, priečinky a značky
 - Zdroj overenia: aktuálny zdrojový kód v `App/app/src/main/`
 
 ## Súhrn
@@ -37,13 +37,13 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 
 ## Zistené technické problémy
 
-### Mazanie fotografie vyžaduje integračné testy
+### Mazanie fotografie vyžaduje ďalšie integračné testy
 
-Základný tok mazania teraz najprv dočasne presunie súbor, odstráni databázový záznam a následne odstráni dočasný súbor. Pri zlyhaní databázy sa súbor obnoví. Chýbajú však automatizované testy zlyhania súborového systému a správanie pri zlyhaní posledného odstránenia dočasného súboru treba ešte overiť.
+Základný tok mazania teraz najprv dočasne presunie súbor, odstráni databázový záznam a následne odstráni dočasný súbor. Tento tok je pokrytý repository testom. Chýbajú však testy zlyhania súborového systému a správanie pri zlyhaní posledného odstránenia dočasného súboru treba ešte overiť.
 
-### Mazanie priečinka vyžaduje integračné testy
+### Mazanie priečinka vyžaduje ďalšie integračné testy
 
-Repository teraz prechádza strom vnorených priečinkov, maže súvisiace fotografie s ich súbormi a následne maže priečinky od najnižšej úrovne. UI zobrazuje potvrdenie, ale chýbajú integračné testy pri zlyhaní uprostred operácie.
+Repository teraz prechádza strom vnorených priečinkov, maže súvisiace fotografie s ich súbormi a následne maže priečinky od najnižšej úrovne. Základný rekurzívny tok je pokrytý repository testom; chýbajú testy pri zlyhaní uprostred operácie.
 
 ### Migrácia databázy je deštruktívna
 

@@ -11,7 +11,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
-class PhotoRepository private constructor(
+class PhotoRepository internal constructor(
     private val context: Context,
     private val database: PhotoOrganizerDatabase
 ) {
