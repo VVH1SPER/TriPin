@@ -80,10 +80,12 @@ class PhotoRepository private constructor(
     suspend fun createTag(name: String): TagEntity? {
         val normalized = name.trim()
         if (normalized.isEmpty()) return null
+        val normalizedName = normalized.lowercase()
+        if (tagDao.existsWithNormalizedName(normalizedName)) return null
 
         val tag = TagEntity(
             name = normalized,
-            normalizedName = normalized.lowercase()
+            normalizedName = normalizedName
         )
         val id = tagDao.insertTag(tag)
         return tagDao.getTagById(id)
@@ -91,8 +93,9 @@ class PhotoRepository private constructor(
 
     suspend fun renameTag(tagId: Long, newName: String) {
         val normalized = newName.trim()
-        if (normalized.isNotEmpty()) {
-            tagDao.renameTag(tagId, normalized, normalized.lowercase())
+        val normalizedName = normalized.lowercase()
+        if (normalized.isNotEmpty() && !tagDao.existsWithNormalizedName(normalizedName, tagId)) {
+            tagDao.renameTag(tagId, normalized, normalizedName)
         }
     }
 
@@ -155,6 +158,15 @@ class PhotoRepository private constructor(
         val relations = photoDao.getPhotoTagRelations(photoId)
         if (relations.isEmpty()) return emptyList()
         return tagDao.getTagsByIds(relations.map { it.tagId })
+    }
+
+    suspend fun getPhotoIdsForTags(tagIds: List<Long>, matchAll: Boolean): List<String> {
+        if (tagIds.isEmpty()) return emptyList()
+        return if (matchAll) {
+            photoDao.getPhotoIdsWithAllTags(tagIds, tagIds.size)
+        } else {
+            photoDao.getPhotoIdsWithAnyTag(tagIds)
+        }
     }
 
     suspend fun setPhotoTags(photoId: String, tagIds: List<Long>) {

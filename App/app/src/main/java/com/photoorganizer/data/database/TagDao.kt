@@ -18,6 +18,9 @@ interface TagDao {
     @Query("SELECT * FROM tags WHERE id = :tagId")
     suspend fun getTagById(tagId: Long): TagEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM tags WHERE normalizedName = :normalizedName AND id != :excludedTagId)")
+    suspend fun existsWithNormalizedName(normalizedName: String, excludedTagId: Long = 0): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTag(tag: TagEntity): Long
 

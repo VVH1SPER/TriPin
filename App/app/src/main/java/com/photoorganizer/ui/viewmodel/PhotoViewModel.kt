@@ -130,4 +130,8 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun getTagsForPhotoSuspend(photoId: String): List<TagEntity> {
         return repository.getTagsForPhoto(photoId)
     }
+
+    suspend fun getPhotoIdsForTags(tagIds: List<Long>, matchAll: Boolean): List<String> {
+        return repository.getPhotoIdsForTags(tagIds, matchAll)
+    }
 }

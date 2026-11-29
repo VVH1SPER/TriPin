@@ -28,6 +28,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,21 +72,36 @@ fun HomeScreen(
     val context = LocalContext.current
     val folders by viewModel.folders.collectAsState()
     val photos by viewModel.photos.collectAsState()
+    val tags by viewModel.tags.collectAsState()
     var folderName by remember { mutableStateOf("") }
     var currentFolderId by remember { mutableStateOf<Long?>(null) }
     var folderToDelete by remember { mutableStateOf<FolderEntity?>(null) }
     var folderForMenu by remember { mutableStateOf<FolderEntity?>(null) }
     var folderToRename by remember { mutableStateOf<FolderEntity?>(null) }
     var renameFolderName by remember { mutableStateOf("") }
+    var selectedTagIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var tagMatchAll by remember { mutableStateOf(false) }
+    var matchingPhotoIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    LaunchedEffect(selectedTagIds, tagMatchAll) {
+        matchingPhotoIds = viewModel
+            .getPhotoIdsForTags(selectedTagIds.toList(), tagMatchAll)
+            .toSet()
+    }
     var isAddMenuExpanded by remember { mutableStateOf(false) }
     var isCreateFolderDialogVisible by remember { mutableStateOf(false) }
 
     val currentFolder = currentFolderId?.let { id -> folders.firstOrNull { it.id == id } }
     val visibleFolders = folders.filter { it.parentId == currentFolderId }
-    val visiblePhotos = if (currentFolderId == null) {
+    val photosInCurrentFolder = if (currentFolderId == null) {
         photos
     } else {
         photos.filter { it.folderId == currentFolderId }
+    }
+    val visiblePhotos = if (selectedTagIds.isEmpty()) {
+        photosInCurrentFolder
+    } else {
+        photosInCurrentFolder.filter { it.id in matchingPhotoIds }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -132,6 +149,33 @@ fun HomeScreen(
                     }
                     Button(onClick = onOpenTags, modifier = Modifier.weight(1f)) {
                         Text("Tags")
+                    }
+                }
+
+                if (tags.isNotEmpty()) {
+                    Text("Filter by tags", style = MaterialTheme.typography.titleSmall)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        tags.forEach { tag ->
+                            FilterChip(
+                                selected = tag.id in selectedTagIds,
+                                onClick = {
+                                    selectedTagIds = if (tag.id in selectedTagIds) {
+                                        selectedTagIds - tag.id
+                                    } else {
+                                        selectedTagIds + tag.id
+                                    }
+                                },
+                                label = { Text(tag.name) }
+                            )
+                        }
+                        if (selectedTagIds.size > 1) {
+                            TextButton(onClick = { tagMatchAll = !tagMatchAll }) {
+                                Text(if (tagMatchAll) "Match: ALL" else "Match: ANY")
+                            }
+                        }
                     }
                 }
 
