@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -22,10 +23,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -61,6 +68,8 @@ fun HomeScreen(
     var folderName by remember { mutableStateOf("") }
     var currentFolderId by remember { mutableStateOf<Long?>(null) }
     var folderToDelete by remember { mutableStateOf<FolderEntity?>(null) }
+    var isAddMenuExpanded by remember { mutableStateOf(false) }
+    var isCreateFolderDialogVisible by remember { mutableStateOf(false) }
 
     val currentFolder = currentFolderId?.let { id -> folders.firstOrNull { it.id == id } }
     val visibleFolders = folders.filter { it.parentId == currentFolderId }
@@ -70,15 +79,16 @@ fun HomeScreen(
         photos.filter { it.folderId == currentFolderId }
     }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -117,24 +127,6 @@ fun HomeScreen(
                     }
                 }
 
-                OutlinedTextField(
-                    value = folderName,
-                    onValueChange = { folderName = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("New folder") }
-                )
-
-                Button(
-                    onClick = {
-                        if (folderName.isNotBlank()) {
-                            viewModel.createFolder(folderName, currentFolderId)
-                            folderName = ""
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Create folder")
-                }
             }
         }
 
@@ -197,6 +189,77 @@ fun HomeScreen(
                 onClick = { onOpenPhoto(photo.id) }
             )
         }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(20.dp)
+        ) {
+            DropdownMenu(
+                expanded = isAddMenuExpanded,
+                onDismissRequest = { isAddMenuExpanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Create folder") },
+                    onClick = {
+                        isAddMenuExpanded = false
+                        isCreateFolderDialogVisible = true
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text("Manage tags") },
+                    onClick = {
+                        isAddMenuExpanded = false
+                        onOpenTags()
+                    }
+                )
+            }
+
+            FloatingActionButton(onClick = { isAddMenuExpanded = true }) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Add"
+                )
+            }
+        }
+    }
+
+    if (isCreateFolderDialogVisible) {
+        AlertDialog(
+            onDismissRequest = {
+                isCreateFolderDialogVisible = false
+                folderName = ""
+            },
+            title = { Text("Create folder") },
+            text = {
+                OutlinedTextField(
+                    value = folderName,
+                    onValueChange = { folderName = it },
+                    singleLine = true,
+                    label = { Text("Folder name") }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (folderName.isNotBlank()) {
+                            viewModel.createFolder(folderName.trim(), currentFolderId)
+                            folderName = ""
+                            isCreateFolderDialogVisible = false
+                        }
+                    }
+                ) { Text("Create") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        isCreateFolderDialogVisible = false
+                        folderName = ""
+                    }
+                ) { Text("Cancel") }
+            }
+        )
     }
 
     folderToDelete?.let { folder ->
