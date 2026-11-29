@@ -4,7 +4,7 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 
 ## Posledná kontrola
 
-- Dátum: 2026-11-28
+- Dátum: 2026-11-29
 - Projekt: Android aplikácia TriPin
 - Stav zostavenia: `App/gradlew.bat assembleDebug` prešiel úspešne
 - Testy: automatizované testy projektu neboli nájdené ani spustené
@@ -23,7 +23,7 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Opakované fotografovanie | Čiastočne hotové | Náhľad umožňuje návrat ku kamere, ale tok nemá úplné chybové stavy. |
 | Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a vytvorí sa záznam v Room. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. |
 | Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI umožňuje otvoriť priečinok, vytvoriť vnorený priečinok, vrátiť sa späť a potvrdiť mazanie. Chýba samostatné plnohodnotné zobrazenie hierarchie. |
-| Značky | Čiastočne hotové | Vytvorenie, mazanie a väzby s fotografiami existujú; úplná správa a vyhľadávanie AND/OR chýbajú. |
+| Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v mriežke a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
 | Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť a značky; mazanie súboru má potvrdenie, ale chýbajú úpravy metadát. |
 | Export | Nehotové | Tlačidlo existuje, ale akcia exportu nie je implementovaná. |
@@ -61,7 +61,7 @@ Niektoré operácie prebiehajú vo ViewModel coroutine bez výsledkového stavu 
 
 1. Doplniť testy konzistentného uloženia a mazania súborov spolu s databázou.
 2. Doplniť samostatné zobrazenie hierarchie a integračné testy priečinkov.
-3. Dokončiť správu značiek a vyhľadávanie AND/OR.
+3. Dokončiť automatizované testy správy značiek a vyhľadávania AND/OR.
 4. Pridať získanie GPS súradníc pri fotografovaní a bezpečné spracovanie oprávnenia.
 5. Pridať manuálnu lokáciu a stav `Lokácia neuvedená`.
 6. Pridať `Place`, návrhy miest a asynchrónne geokódovanie.
