@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,6 +47,7 @@ fun PhotoDetailScreen(
     val context = LocalContext.current
     val photo by viewModel.getPhotoById(photoId).collectAsState()
     var tags by remember(photoId) { mutableStateOf(emptyList<String>()) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
     LaunchedEffect(photoId) {
         tags = viewModel.getTagsForPhotoSuspend(photoId).map { it.name }
@@ -108,8 +110,7 @@ fun PhotoDetailScreen(
             ) {
                 Button(
                     onClick = {
-                        viewModel.deletePhoto(photoId)
-                        onBack()
+                        showDeleteConfirmation = true
                     },
                     modifier = Modifier.weight(1f)
                 ) {
@@ -124,5 +125,25 @@ fun PhotoDetailScreen(
                 }
             }
         }
+    }
+
+    if (showDeleteConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text("Delete photo?") },
+            text = { Text("The photo and its local metadata will be deleted.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deletePhoto(photoId)
+                        showDeleteConfirmation = false
+                        onBack()
+                    }
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                Button(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
+            }
+        )
     }
 }

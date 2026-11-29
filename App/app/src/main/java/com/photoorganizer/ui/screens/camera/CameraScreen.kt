@@ -67,7 +67,8 @@ import java.util.concurrent.Executor
 @Composable
 fun CameraScreen(
     viewModel: PhotoViewModel = viewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    initialFolderId: Long? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -84,7 +85,7 @@ fun CameraScreen(
     }
     var capturedPhotoPath by remember { mutableStateOf<String?>(null) }
     var selectedFolderId by remember {
-        mutableStateOf(folders.firstOrNull { it.isSystem }?.id ?: 0L)
+        mutableStateOf(initialFolderId ?: folders.firstOrNull { it.isSystem }?.id ?: 0L)
     }
     var selectedTagIds by remember { mutableStateOf(setOf<Long>()) }
 
