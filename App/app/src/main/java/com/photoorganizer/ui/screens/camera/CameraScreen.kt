@@ -47,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -62,11 +63,13 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.photoorganizer.location.resolveCity
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.Executor
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,6 +95,18 @@ fun CameraScreen(
         mutableStateOf(hasLocationPermission(context))
     }
     var photoLocation by remember { mutableStateOf<Location?>(null) }
+    var photoCity by remember { mutableStateOf<String?>(null) }
+    val coroutineScope = rememberCoroutineScope()
+
+    fun updatePhotoLocation(location: Location?) {
+        photoLocation = location
+        photoCity = null
+        if (location != null) {
+            coroutineScope.launch {
+                photoCity = resolveCity(context, location.latitude, location.longitude)
+            }
+        }
+    }
     var capturedPhotoPath by remember { mutableStateOf<String?>(null) }
     var selectedFolderId by remember {
         mutableStateOf(initialFolderId ?: folders.firstOrNull { it.isSystem }?.id ?: 0L)
@@ -115,7 +130,7 @@ fun CameraScreen(
     ) { permissions ->
         hasLocationPermission = permissions.values.any { it }
         if (hasLocationPermission) {
-            requestCurrentLocation(context) { location -> photoLocation = location }
+            requestCurrentLocation(context, ::updatePhotoLocation)
         }
     }
 
@@ -131,7 +146,7 @@ fun CameraScreen(
                 )
             )
         } else {
-            requestCurrentLocation(context) { location -> photoLocation = location }
+            requestCurrentLocation(context, ::updatePhotoLocation)
         }
     }
 
@@ -183,7 +198,7 @@ fun CameraScreen(
                 onCapture = { path ->
                     capturedPhotoPath = path
                     if (hasLocationPermission) {
-                        requestCurrentLocation(context) { location -> photoLocation = location }
+                        requestCurrentLocation(context, ::updatePhotoLocation)
                     }
                 }
             )
@@ -227,10 +242,16 @@ fun CameraScreen(
                 } ?: "Location: not available",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            photoCity?.let { city ->
+                Text(
+                    text = "City: $city",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             if (photoLocation == null && hasLocationPermission) {
                 TextButton(
                     onClick = {
-                        requestCurrentLocation(context) { location -> photoLocation = location }
+                        requestCurrentLocation(context, ::updatePhotoLocation)
                     }
                 ) {
                     Text("Retry location")

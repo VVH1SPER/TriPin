@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.photoorganizer.location.resolveCity
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
 import java.util.Locale
@@ -52,6 +53,7 @@ fun PhotoDetailScreen(
     val context = LocalContext.current
     val photo by viewModel.getPhotoById(photoId).collectAsState()
     var tags by remember(photoId) { mutableStateOf(emptyList<String>()) }
+    var city by remember(photoId) { mutableStateOf<String?>(null) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
 
@@ -68,6 +70,14 @@ fun PhotoDetailScreen(
             Text("Photo not found", modifier = Modifier.padding(16.dp))
         }
         return
+    }
+
+    LaunchedEffect(currentPhoto.id, currentPhoto.latitude, currentPhoto.longitude) {
+        city = if (currentPhoto.latitude != null && currentPhoto.longitude != null) {
+            resolveCity(context, currentPhoto.latitude, currentPhoto.longitude)
+        } else {
+            null
+        }
     }
 
     val imageFile = File(context.filesDir, "photos/${currentPhoto.fileName}")
@@ -149,6 +159,7 @@ fun PhotoDetailScreen(
             Text("Created: ${currentPhoto.createdAt}")
             Text(String.format(Locale.US, "Size: %.2f MB", sizeInMegabytes))
             Text("Location: $locationText")
+            city?.let { Text("City: $it") }
             Text("Tags: ${tags.joinToString()}")
         }
     }

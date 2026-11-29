@@ -25,10 +25,10 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI umožňuje otvoriť priečinok, vytvoriť vnorený priečinok, vrátiť sa späť a potvrdiť mazanie. Chýba samostatné plnohodnotné zobrazenie hierarchie. |
 | Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v štvorcovej mriežke s orezaným náhľadom a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
-| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice a značky; akcie Export a Delete sú v menu vpravo hore, ale chýbajú úpravy metadát. |
+| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a značky; akcie Export a Delete sú v menu vpravo hore, ale chýbajú úpravy metadát. |
 | Export | Nehotové | Tlačidlo existuje, ale akcia exportu nie je implementovaná. |
 | GPS súradnice | Čiastočne hotové | Kamera žiada o presnú alebo približnú polohu, používa aktuálnu alebo poslednú známu polohu, umožňuje opakovať získanie polohy pred uložením a ukladá `latitude`/`longitude` pri fotografii. Chýba ešte testovanie odmietnutia oprávnenia na zariadení. |
-| Mesto a krajina | Nehotové | Reverse geocoding ani ručné zadanie lokácie nie sú implementované. |
+| Mesto a krajina | Čiastočne hotové | Mesto sa zisťuje z GPS cez Android `Geocoder` a zobrazuje sa pri náhľade aj v detaile fotografie. Krajina, manuálne zadanie a opakované spracovanie po zlyhaní ešte chýbajú. |
 | Geografické miesta | Nehotové | `Place`, návrhy miest a potvrdenie používateľom neexistujú. |
 | Spracovanie po obnovení siete | Nehotové | `LocationResolutionJob`, WorkManager a opakovanie geokódovania neexistujú. |
 | Mapa cestovania | Nehotové | Neexistuje obrazovka mapy ani zoskupenie `Krajina → Mesto → Miesto → Fotografie`. |
