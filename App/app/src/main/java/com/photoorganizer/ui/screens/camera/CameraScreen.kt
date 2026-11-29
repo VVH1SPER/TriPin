@@ -3,7 +3,11 @@ package com.photoorganizer.ui.screens.camera
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
+import android.os.Build
+import android.os.CancellationSignal
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,6 +40,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -83,6 +88,10 @@ fun CameraScreen(
             ) == PackageManager.PERMISSION_GRANTED
         )
     }
+    var hasLocationPermission by remember {
+        mutableStateOf(hasLocationPermission(context))
+    }
+    var photoLocation by remember { mutableStateOf<Location?>(null) }
     var capturedPhotoPath by remember { mutableStateOf<String?>(null) }
     var selectedFolderId by remember {
         mutableStateOf(initialFolderId ?: folders.firstOrNull { it.isSystem }?.id ?: 0L)
@@ -101,9 +110,28 @@ fun CameraScreen(
         hasCameraPermission = isGranted
     }
 
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        hasLocationPermission = permissions.values.any { it }
+        if (hasLocationPermission) {
+            requestCurrentLocation(context) { location -> photoLocation = location }
+        }
+    }
+
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) {
             permissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+        if (!hasLocationPermission) {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        } else {
+            requestCurrentLocation(context) { location -> photoLocation = location }
         }
     }
 
@@ -152,7 +180,12 @@ fun CameraScreen(
                 modifier = Modifier.padding(innerPadding),
                 context = context,
                 lifecycleOwner = lifecycleOwner,
-                onCapture = { path -> capturedPhotoPath = path }
+                onCapture = { path ->
+                    capturedPhotoPath = path
+                    if (hasLocationPermission) {
+                        requestCurrentLocation(context) { location -> photoLocation = location }
+                    }
+                }
             )
             return@Scaffold
         }
@@ -183,6 +216,26 @@ fun CameraScreen(
             )
 
             Text("Choose folder")
+            Text(
+                text = photoLocation?.let { location ->
+                    String.format(
+                        Locale.US,
+                        "Location: %.6f, %.6f",
+                        location.latitude,
+                        location.longitude
+                    )
+                } ?: "Location: not available",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (photoLocation == null && hasLocationPermission) {
+                TextButton(
+                    onClick = {
+                        requestCurrentLocation(context) { location -> photoLocation = location }
+                    }
+                ) {
+                    Text("Retry location")
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -229,7 +282,9 @@ fun CameraScreen(
                             sourcePath = capturedPhotoPath ?: return@Button,
                             folderId = selectedFolderId,
                             tagIds = selectedTagIds.toList(),
-                            createdAt = System.currentTimeMillis()
+                            createdAt = System.currentTimeMillis(),
+                            latitude = photoLocation?.latitude,
+                            longitude = photoLocation?.longitude
                         )
                         capturedPhotoPath = null
                         onBack()
@@ -240,6 +295,59 @@ fun CameraScreen(
                 }
             }
         }
+    }
+}
+
+private fun hasLocationPermission(context: Context): Boolean {
+    return ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_FINE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.ACCESS_COARSE_LOCATION
+    ) == PackageManager.PERMISSION_GRANTED
+}
+
+private fun requestCurrentLocation(context: Context, onLocation: (Location?) -> Unit) {
+    if (!hasLocationPermission(context)) {
+        onLocation(null)
+        return
+    }
+
+    val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    val provider = when {
+        locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+        locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+        else -> null
+    }
+
+    if (provider == null) {
+        onLocation(null)
+        return
+    }
+
+    val lastKnownLocation = try {
+        locationManager.getLastKnownLocation(provider)
+    } catch (_: SecurityException) {
+        null
+    }
+
+    if (lastKnownLocation != null) {
+        onLocation(lastKnownLocation)
+    }
+
+    try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            locationManager.getCurrentLocation(
+                provider,
+                CancellationSignal(),
+                ContextCompat.getMainExecutor(context)
+            ) { location -> onLocation(location ?: lastKnownLocation) }
+        } else {
+            onLocation(lastKnownLocation)
+        }
+    } catch (_: SecurityException) {
+        onLocation(null)
     }
 }
 

@@ -45,13 +45,21 @@ class PhotoRepositoryTest {
             writeText("test photo")
         }
 
-        val photo = repository.savePhoto(sourceFile.path, folder.id, emptyList())
+        val photo = repository.savePhoto(
+            sourcePath = sourceFile.path,
+            folderId = folder.id,
+            tagIds = emptyList(),
+            latitude = 48.1486,
+            longitude = 17.1077
+        )
 
         assertNotNull(photo)
         val savedPhoto = requireNotNull(photo)
         val savedFile = repository.getPhotoFile(savedPhoto)
         assertTrue(savedFile.exists())
         assertNotNull(database.photoDao().getPhotoById(savedPhoto.id))
+        assertEquals(48.1486, requireNotNull(savedPhoto.latitude), 0.0001)
+        assertEquals(17.1077, requireNotNull(savedPhoto.longitude), 0.0001)
 
         repository.deletePhoto(savedPhoto.id)
 

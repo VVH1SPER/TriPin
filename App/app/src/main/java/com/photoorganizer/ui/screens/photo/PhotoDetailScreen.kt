@@ -3,6 +3,7 @@ package com.photoorganizer.ui.screens.photo
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,6 +40,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,6 +53,7 @@ fun PhotoDetailScreen(
     val photo by viewModel.getPhotoById(photoId).collectAsState()
     var tags by remember(photoId) { mutableStateOf(emptyList<String>()) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var showActionsMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(photoId) {
         tags = viewModel.getTagsForPhotoSuspend(photoId).map { it.name }
@@ -65,6 +71,17 @@ fun PhotoDetailScreen(
     }
 
     val imageFile = File(context.filesDir, "photos/${currentPhoto.fileName}")
+    val sizeInMegabytes = currentPhoto.sizeBytes / (1024.0 * 1024.0)
+    val locationText = if (currentPhoto.latitude != null && currentPhoto.longitude != null) {
+        String.format(
+            Locale.US,
+            "%.6f, %.6f",
+            currentPhoto.latitude,
+            currentPhoto.longitude
+        )
+    } else {
+        "Location not available"
+    }
 
     Scaffold(
         topBar = {
@@ -76,6 +93,35 @@ fun PhotoDetailScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
                         )
+                    }
+                },
+                actions = {
+                    Box {
+                        IconButton(onClick = { showActionsMenu = true }) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = "Photo actions"
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showActionsMenu,
+                            onDismissRequest = { showActionsMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Export") },
+                                onClick = {
+                                    showActionsMenu = false
+                                    // export handled by future version
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Delete") },
+                                onClick = {
+                                    showActionsMenu = false
+                                    showDeleteConfirmation = true
+                                }
+                            )
+                        }
                     }
                 }
             )
@@ -101,29 +147,9 @@ fun PhotoDetailScreen(
 
             Text("File: ${currentPhoto.fileName}")
             Text("Created: ${currentPhoto.createdAt}")
-            Text("Size: ${currentPhoto.sizeBytes} bytes")
+            Text(String.format(Locale.US, "Size: %.2f MB", sizeInMegabytes))
+            Text("Location: $locationText")
             Text("Tags: ${tags.joinToString()}")
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Button(
-                    onClick = {
-                        showDeleteConfirmation = true
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Delete")
-                }
-
-                Button(
-                    onClick = { /* export handled by future version */ },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("Export")
-                }
-            }
         }
     }
 
