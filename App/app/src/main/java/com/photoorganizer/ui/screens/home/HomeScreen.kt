@@ -1,8 +1,10 @@
 package com.photoorganizer.ui.screens.home
 
 import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +29,14 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,6 +59,7 @@ import com.photoorganizer.model.PhotoEntity
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     viewModel: PhotoViewModel = viewModel(),
@@ -68,6 +73,9 @@ fun HomeScreen(
     var folderName by remember { mutableStateOf("") }
     var currentFolderId by remember { mutableStateOf<Long?>(null) }
     var folderToDelete by remember { mutableStateOf<FolderEntity?>(null) }
+    var folderForMenu by remember { mutableStateOf<FolderEntity?>(null) }
+    var folderToRename by remember { mutableStateOf<FolderEntity?>(null) }
+    var renameFolderName by remember { mutableStateOf("") }
     var isAddMenuExpanded by remember { mutableStateOf(false) }
     var isCreateFolderDialogVisible by remember { mutableStateOf(false) }
 
@@ -138,9 +146,19 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(currentFolder?.name ?: "Folders")
-                    if (currentFolder != null) {
-                        TextButton(onClick = { currentFolderId = currentFolder.parentId }) {
-                            Text("Back")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (currentFolder != null && !currentFolder.isSystem) {
+                            IconButton(onClick = { folderToDelete = currentFolder }) {
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = "Delete folder"
+                                )
+                            }
+                        }
+                        if (currentFolder != null) {
+                            TextButton(onClick = { currentFolderId = currentFolder.parentId }) {
+                                Text("Back")
+                            }
                         }
                     }
                 }
@@ -152,14 +170,39 @@ fun HomeScreen(
                         Card(
                             modifier = Modifier
                                 .padding(end = 4.dp)
-                                .clickable { currentFolderId = folder.id }
+                                .combinedClickable(
+                                    onClick = { currentFolderId = folder.id },
+                                    onLongClick = {
+                                        if (!folder.isSystem) folderForMenu = folder
+                                    }
+                                )
                                 .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
                         ) {
-                            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                Text(folder.name)
-                                if (!folder.isSystem) {
-                                    TextButton(onClick = { folderToDelete = folder }) {
-                                        Text("Delete")
+                            Box {
+                                Text(
+                                    text = folder.name,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                                )
+                                if (folderForMenu?.id == folder.id) {
+                                    DropdownMenu(
+                                        expanded = true,
+                                        onDismissRequest = { folderForMenu = null }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text("Rename") },
+                                            onClick = {
+                                                renameFolderName = folder.name
+                                                folderToRename = folder
+                                                folderForMenu = null
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Delete") },
+                                            onClick = {
+                                                folderToDelete = folder
+                                                folderForMenu = null
+                                            }
+                                        )
                                     }
                                 }
                             }
@@ -256,6 +299,43 @@ fun HomeScreen(
                     onClick = {
                         isCreateFolderDialogVisible = false
                         folderName = ""
+                    }
+                ) { Text("Cancel") }
+            }
+        )
+    }
+
+    folderToRename?.let { folder ->
+        AlertDialog(
+            onDismissRequest = {
+                folderToRename = null
+                renameFolderName = ""
+            },
+            title = { Text("Rename folder") },
+            text = {
+                OutlinedTextField(
+                    value = renameFolderName,
+                    onValueChange = { renameFolderName = it },
+                    singleLine = true,
+                    label = { Text("Folder name") }
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (renameFolderName.isNotBlank()) {
+                            viewModel.renameFolder(folder.id, renameFolderName.trim())
+                            folderToRename = null
+                            renameFolderName = ""
+                        }
+                    }
+                ) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        folderToRename = null
+                        renameFolderName = ""
                     }
                 ) { Text("Cancel") }
             }
