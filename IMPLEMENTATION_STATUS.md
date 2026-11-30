@@ -26,7 +26,7 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v štvorcovej mriežke s orezaným náhľadom a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
 | Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a značky; mazanie čaká na výsledok repository operácie a pri chybe zostane na detaile, ale export a úpravy metadát stále chýbajú. |
-| Export | Nehotové | Tlačidlo existuje, ale akcia exportu nie je implementovaná. |
+| Export | Čiastočne hotové | Detail fotografie zdieľa jednu fotografiu cez Android Sharesheet pomocou obmedzeného `FileProvider` URI; originál zostáva v internom úložisku. Výber a export viacerých fotografií ešte chýba. |
 | GPS súradnice | Čiastočne hotové | Kamera žiada o presnú alebo približnú polohu, používa aktuálnu alebo poslednú známu polohu, umožňuje opakovať získanie polohy pred uložením a ukladá `latitude`/`longitude` pri fotografii. Chýba ešte testovanie odmietnutia oprávnenia na zariadení. |
 | Mesto a krajina | Čiastočne hotové | Mesto sa zisťuje z GPS cez Android `Geocoder` a zobrazuje sa pri náhľade aj v detaile fotografie. Krajina, manuálne zadanie a opakované spracovanie po zlyhaní ešte chýbajú. |
 | Geografické miesta | Nehotové | `Place`, návrhy miest a potvrdenie používateľom neexistujú. |
@@ -66,7 +66,7 @@ Uloženie a odstránenie fotografie teraz vystavujú stav `Loading/Success/Error
 5. Pridať manuálnu lokáciu a stav `Lokácia neuvedená`.
 6. Pridať `Place`, návrhy miest a asynchrónne geokódovanie.
 7. Pridať opakované spracovanie lokácie po obnovení siete.
-8. Implementovať export, lokalizáciu a testy.
+8. Doplniť výber a export viacerých fotografií, potom lokalizáciu a testy.
 9. Implementovať mapu cestovania až po stabilizácii lokalizačných dát.
 
 ## Pravidlá aktualizácie
