@@ -1,9 +1,6 @@
 package com.photoorganizer.ui.screens.photo
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,13 +36,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.photoorganizer.location.resolveCity
 import com.photoorganizer.ui.viewmodel.PhotoOperation
 import com.photoorganizer.ui.viewmodel.PhotoOperationState
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
+import com.photoorganizer.ui.share.sharePhotos
 import java.io.File
 import java.util.Locale
 
@@ -139,35 +136,7 @@ fun PhotoDetailScreen(
                                 text = { Text("Export") },
                                 onClick = {
                                     showActionsMenu = false
-                                    if (!imageFile.isFile) {
-                                        Toast.makeText(
-                                            context,
-                                            "Photo file is not available",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    } else {
-                                        val photoUri = FileProvider.getUriForFile(
-                                            context,
-                                            "${context.packageName}.fileprovider",
-                                            imageFile
-                                        )
-                                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                            type = currentPhoto.mimeType
-                                            putExtra(Intent.EXTRA_STREAM, photoUri)
-                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        }
-                                        try {
-                                            context.startActivity(
-                                                Intent.createChooser(shareIntent, "Share photo")
-                                            )
-                                        } catch (_: ActivityNotFoundException) {
-                                            Toast.makeText(
-                                                context,
-                                                "No app can share this photo",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                    }
+                                    sharePhotos(context, listOf(currentPhoto))
                                 }
                             )
                             DropdownMenuItem(

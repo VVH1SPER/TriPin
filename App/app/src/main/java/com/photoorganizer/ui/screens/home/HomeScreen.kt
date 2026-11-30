@@ -4,8 +4,8 @@ import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -67,7 +68,8 @@ fun HomeScreen(
     viewModel: PhotoViewModel = viewModel(),
     onOpenCamera: (Long?) -> Unit = {},
     onOpenTags: () -> Unit = {},
-    onOpenPhoto: (String) -> Unit = {}
+    onOpenPhoto: (String) -> Unit = {},
+    onExportPhotos: (List<PhotoEntity>) -> Unit = {}
 ) {
     val context = LocalContext.current
     val folders by viewModel.folders.collectAsState()
@@ -82,6 +84,7 @@ fun HomeScreen(
     var selectedTagIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var tagMatchAll by remember { mutableStateOf(false) }
     var matchingPhotoIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var selectedPhotoIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     LaunchedEffect(selectedTagIds, tagMatchAll) {
         matchingPhotoIds = viewModel
@@ -129,6 +132,26 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                if (selectedPhotoIds.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("${selectedPhotoIds.size} selected")
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = {
+                                    onExportPhotos(photos.filter { it.id in selectedPhotoIds })
+                                    selectedPhotoIds = emptySet()
+                                }
+                            ) { Text("Share") }
+                            TextButton(onClick = { selectedPhotoIds = emptySet() }) {
+                                Text("Cancel")
+                            }
+                        }
+                    }
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -297,7 +320,25 @@ fun HomeScreen(
             PhotoGridItem(
                 photo = photo,
                 context = context,
-                onClick = { onOpenPhoto(photo.id) }
+                selected = photo.id in selectedPhotoIds,
+                onClick = {
+                    if (selectedPhotoIds.isEmpty()) {
+                        onOpenPhoto(photo.id)
+                    } else {
+                        selectedPhotoIds = if (photo.id in selectedPhotoIds) {
+                            selectedPhotoIds - photo.id
+                        } else {
+                            selectedPhotoIds + photo.id
+                        }
+                    }
+                },
+                onLongClick = {
+                    selectedPhotoIds = if (photo.id in selectedPhotoIds) {
+                        selectedPhotoIds - photo.id
+                    } else {
+                        selectedPhotoIds + photo.id
+                    }
+                }
             )
         }
         }
@@ -432,10 +473,13 @@ fun HomeScreen(
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun PhotoGridItem(
     photo: PhotoEntity,
     context: android.content.Context,
-    onClick: () -> Unit
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     val imageFile = File(context.filesDir, "photos/${photo.fileName}")
     val request = ImageRequest.Builder(context)
@@ -447,8 +491,22 @@ private fun PhotoGridItem(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
-            .clickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .then(
+                if (selected) {
+                    Modifier.border(3.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(18.dp))
+                } else {
+                    Modifier
+                }
+            ),
         shape = RoundedCornerShape(18.dp)
+        , colors = CardDefaults.cardColors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
+        )
     ) {
         AsyncImage(
             model = request,

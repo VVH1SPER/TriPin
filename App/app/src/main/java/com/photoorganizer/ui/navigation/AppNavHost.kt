@@ -1,6 +1,7 @@
 package com.photoorganizer.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -10,11 +11,13 @@ import com.photoorganizer.ui.screens.home.HomeScreen
 import com.photoorganizer.ui.screens.photo.PhotoDetailScreen
 import com.photoorganizer.ui.screens.tags.TagsScreen
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
+import com.photoorganizer.ui.share.sharePhotos
 
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
     val viewModel: PhotoViewModel = viewModel()
+    val context = LocalContext.current
 
     NavHost(
         navController = navController,
@@ -27,7 +30,8 @@ fun AppNavHost() {
                     navController.navigate("camera/${folderId ?: -1L}")
                 },
                 onOpenTags = { navController.navigate("tags") },
-                onOpenPhoto = { photoId -> navController.navigate("photo/$photoId") }
+                onOpenPhoto = { photoId -> navController.navigate("photo/$photoId") },
+                onExportPhotos = { photos -> sharePhotos(context, photos) }
             )
         }
         composable("camera/{folderId}") { backStackEntry ->

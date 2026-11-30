@@ -66,8 +66,10 @@ app/
     │       ├── theme/
     │       │   ├── Theme.kt              # Compose Material theme
     │       │   └── Typography.kt         # Typografia
-    │       └── viewmodel/
-    │           └── PhotoViewModel.kt     # Stav UI a operácie cez repository
+    │       ├── viewmodel/
+    │       │   └── PhotoViewModel.kt     # Stav UI a operácie cez repository
+    │       └── share/
+    │           └── PhotoShare.kt         # Bezpečné zdieľanie jednej alebo viacerých fotografií
     └── res/
         ├── drawable/
         │   ├── ic_launcher_background.xml # Pôvodné pozadie adaptívnej ikony
@@ -92,6 +94,8 @@ app/
   `PhotoViewModel`; ViewModel spúšťa databázové operácie v coroutine scope.
 - **Dáta:** `PhotoRepository` koordinuje DAO vrstvy a ukladanie obrazových
   súborov do interného úložiska aplikácie.
+- **Zdieľanie:** `PhotoShare` vytvára `FileProvider` URI iba pre existujúce súbory
+  v internom úložisku a používa Android Sharesheet pre jednu alebo viac fotografií.
 - **Perzistencia:** `PhotoOrganizerDatabase` poskytuje Room databázu; entity
   a DAO definujú tabuľky a operácie pre priečinky, fotografie, tagy a ich väzby.
 - **Branding:** zdroj loga je v `TriPin/logo.png`; Android resource kópia je
