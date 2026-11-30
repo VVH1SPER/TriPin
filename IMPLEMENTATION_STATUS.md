@@ -4,10 +4,10 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 
 ## Posledná kontrola
 
-- Dátum: 2026-11-29
+- Dátum: 2026-11-30
 - Projekt: Android aplikácia TriPin
 - Stav zostavenia: `App/gradlew.bat assembleDebug` prešiel úspešne
-- Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; repository testy pokrývajú fotografie, priečinky, značky a uloženie GPS súradníc
+- Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory
 - Zdroj overenia: aktuálny zdrojový kód v `App/app/src/main/`
 
 ## Súhrn
@@ -21,11 +21,11 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Zostavenie projektu | Hotové | Debug APK sa zostaví úspešne. |
 | Kamera | Čiastočne hotové | CameraX vytvorí fotografiu do cache a zobrazí náhľad. |
 | Opakované fotografovanie | Čiastočne hotové | Náhľad umožňuje návrat ku kamere, ale tok nemá úplné chybové stavy. |
-| Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a vytvorí sa záznam v Room. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. |
+| Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a záznam fotografie aj väzby tagov sa ukladajú v Room transakcii. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. UI zobrazuje stav úspechu alebo chyby. |
 | Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI umožňuje otvoriť priečinok, vytvoriť vnorený priečinok, vrátiť sa späť a potvrdiť mazanie. Chýba samostatné plnohodnotné zobrazenie hierarchie. |
 | Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v štvorcovej mriežke s orezaným náhľadom a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
-| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a značky; akcie Export a Delete sú v menu vpravo hore, ale chýbajú úpravy metadát. |
+| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a značky; mazanie čaká na výsledok repository operácie a pri chybe zostane na detaile, ale export a úpravy metadát stále chýbajú. |
 | Export | Nehotové | Tlačidlo existuje, ale akcia exportu nie je implementovaná. |
 | GPS súradnice | Čiastočne hotové | Kamera žiada o presnú alebo približnú polohu, používa aktuálnu alebo poslednú známu polohu, umožňuje opakovať získanie polohy pred uložením a ukladá `latitude`/`longitude` pri fotografii. Chýba ešte testovanie odmietnutia oprávnenia na zariadení. |
 | Mesto a krajina | Čiastočne hotové | Mesto sa zisťuje z GPS cez Android `Geocoder` a zobrazuje sa pri náhľade aj v detaile fotografie. Krajina, manuálne zadanie a opakované spracovanie po zlyhaní ešte chýbajú. |
@@ -39,27 +39,27 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 
 ### Mazanie fotografie vyžaduje ďalšie integračné testy
 
-Základný tok mazania teraz najprv dočasne presunie súbor, odstráni databázový záznam a následne odstráni dočasný súbor. Tento tok je pokrytý repository testom. Chýbajú však testy zlyhania súborového systému a správanie pri zlyhaní posledného odstránenia dočasného súboru treba ešte overiť.
+Základný tok mazania teraz najprv dočasne presunie súbor, v transakcii odstráni databázové väzby a záznam a následne odstráni dočasný súbor. Tento tok je pokrytý repository testom. Chýbajú však testy zlyhania súborového systému a správanie pri zlyhaní posledného odstránenia dočasného súboru treba ešte overiť.
 
 ### Mazanie priečinka vyžaduje ďalšie integračné testy
 
 Repository teraz prechádza strom vnorených priečinkov, maže súvisiace fotografie s ich súbormi a následne maže priečinky od najnižšej úrovne. Základný rekurzívny tok je pokrytý repository testom; chýbajú testy pri zlyhaní uprostred operácie.
 
-### Migrácia databázy je deštruktívna
+### Migrácia databázy
 
-Room používa `fallbackToDestructiveMigration()`. Pri zvýšení verzie bez migrácie môže dôjsť k strate všetkých lokálnych fotografických metadát.
+Databáza je vo verzii 2 a obsahuje migráciu pre jedinečný index `tags.normalizedName`; deštruktívny fallback bol odstránený. Ďalšie zmeny dátového modelu musia mať explicitné migrácie.
 
-### Značky nemajú databázovú ochranu proti duplicite
+### Značky majú databázovú ochranu proti duplicite
 
-`normalizedName` sa ukladá, ale nie je naň definovaný jedinečný index. Dve značky s rovnakým normalizovaným názvom preto môžu vzniknúť súčasne.
+`normalizedName` má jedinečný databázový index; kontrola v repository zostáva ako používateľsky prívetivá prevencia pred databázovou chybou.
 
 ### Stav UI nie je úplný
 
-Niektoré operácie prebiehajú vo ViewModel coroutine bez výsledkového stavu pre úspech alebo chybu. Používateľ môže vidieť úspešný tok aj v prípade zlyhania zápisu.
+Uloženie a odstránenie fotografie teraz vystavujú stav `Loading/Success/Error` a obrazovky neodchádzajú pri neúspechu. Ostatné operácie vo ViewModel ešte nemajú jednotný výsledkový stav.
 
 ## Poradie ďalšej implementácie
 
-1. Doplniť testy konzistentného uloženia a mazania súborov spolu s databázou.
+1. Doplniť testy zlyhania súborového systému pri mazaní.
 2. Doplniť samostatné zobrazenie hierarchie a integračné testy priečinkov.
 3. Dokončiť automatizované testy správy značiek a vyhľadávania AND/OR.
 4. Pridať získanie GPS súradníc pri fotografovaní a bezpečné spracovanie oprávnenia.

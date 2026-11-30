@@ -64,6 +64,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.photoorganizer.location.resolveCity
+import com.photoorganizer.ui.viewmodel.PhotoOperation
+import com.photoorganizer.ui.viewmodel.PhotoOperationState
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
 import java.text.SimpleDateFormat
@@ -82,6 +84,8 @@ fun CameraScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val folders by viewModel.folders.collectAsState()
     val tags by viewModel.tags.collectAsState()
+    val operationState by viewModel.operationState.collectAsState()
+    val saveError = operationState as? PhotoOperationState.Error
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -135,6 +139,7 @@ fun CameraScreen(
     }
 
     LaunchedEffect(Unit) {
+        viewModel.clearOperationState()
         if (!hasCameraPermission) {
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
@@ -147,6 +152,16 @@ fun CameraScreen(
             )
         } else {
             requestCurrentLocation(context, ::updatePhotoLocation)
+        }
+    }
+
+    LaunchedEffect(operationState) {
+        val success = operationState as? PhotoOperationState.Success
+        if (success?.operation == PhotoOperation.Save
+        ) {
+            viewModel.clearOperationState()
+            capturedPhotoPath = null
+            onBack()
         }
     }
 
@@ -231,6 +246,12 @@ fun CameraScreen(
             )
 
             Text("Choose folder")
+            if (saveError?.operation == PhotoOperation.Save) {
+                Text(
+                    text = saveError.message,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             Text(
                 text = photoLocation?.let { location ->
                     String.format(
@@ -294,7 +315,14 @@ fun CameraScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Button(onClick = { capturedPhotoPath = null }, modifier = Modifier.weight(1f)) {
+                Button(
+                    onClick = {
+                        viewModel.clearOperationState()
+                        capturedPhotoPath = null
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = operationState !is PhotoOperationState.Loading
+                ) {
                     Text("Retake")
                 }
                 Button(
@@ -307,12 +335,11 @@ fun CameraScreen(
                             latitude = photoLocation?.latitude,
                             longitude = photoLocation?.longitude
                         )
-                        capturedPhotoPath = null
-                        onBack()
                     },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    enabled = operationState !is PhotoOperationState.Loading
                 ) {
-                    Text("Save")
+                    Text(if (operationState is PhotoOperationState.Loading) "Saving…" else "Save")
                 }
             }
         }

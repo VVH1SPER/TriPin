@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.photoorganizer.model.FolderEntity
 import com.photoorganizer.model.PhotoEntity
 import com.photoorganizer.model.PhotoTagCrossRef
@@ -11,7 +13,7 @@ import com.photoorganizer.model.TagEntity
 
 @Database(
     entities = [FolderEntity::class, PhotoEntity::class, TagEntity::class, PhotoTagCrossRef::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class PhotoOrganizerDatabase : RoomDatabase() {
@@ -30,11 +32,20 @@ abstract class PhotoOrganizerDatabase : RoomDatabase() {
                     PhotoOrganizerDatabase::class.java,
                     "photo_organizer.db"
                 )
-                    .fallbackToDestructiveMigration()
+                    .addMigrations(MIGRATION_1_2)
                     .build()
 
                 INSTANCE = instance
                 instance
+            }
+        }
+
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_tags_normalizedName " +
+                        "ON tags(normalizedName)"
+                )
             }
         }
     }

@@ -14,7 +14,10 @@ data class FolderEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "tags")
+@Entity(
+    tableName = "tags",
+    indices = [Index(value = ["normalizedName"], unique = true)]
+)
 data class TagEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,

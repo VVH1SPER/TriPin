@@ -1,6 +1,7 @@
 package com.photoorganizer.data.repository
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.photoorganizer.data.database.PhotoOrganizerDatabase
 import com.photoorganizer.model.FolderEntity
 import com.photoorganizer.model.PhotoEntity
@@ -113,7 +114,7 @@ class PhotoRepository internal constructor(
         longitude: Double? = null
     ): PhotoEntity? {
         val sourceFile = File(sourcePath)
-        if (!sourceFile.exists()) return null
+        if (!sourceFile.exists() || !sourceFile.isFile) return null
 
         val validFolderId = if (folderId <= 0L) {
             ensureSystemFolder().id
@@ -140,9 +141,11 @@ class PhotoRepository internal constructor(
         )
 
         try {
-            photoDao.insertPhoto(photo)
-            if (tagIds.isNotEmpty()) {
-                photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+            database.withTransaction {
+                photoDao.insertPhoto(photo)
+                if (tagIds.isNotEmpty()) {
+                    photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+                }
             }
         } catch (exception: Exception) {
             targetFile.delete()
@@ -189,8 +192,10 @@ class PhotoRepository internal constructor(
         }
 
         try {
-            photoDao.clearPhotoTags(photoId)
-            photoDao.deletePhotoById(photoId)
+            database.withTransaction {
+                photoDao.clearPhotoTags(photoId)
+                photoDao.deletePhotoById(photoId)
+            }
         } catch (exception: Exception) {
             if (stagedFile.exists() && !stagedFile.renameTo(photoFile)) {
                 throw IOException(

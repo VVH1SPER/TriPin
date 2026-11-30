@@ -12,6 +12,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+
+enum class PhotoOperation {
+    Save,
+    Delete
+}
+
+sealed interface PhotoOperationState {
+    data object Idle : PhotoOperationState
+    data class Loading(val operation: PhotoOperation) : PhotoOperationState
+    data class Success(val operation: PhotoOperation, val message: String) : PhotoOperationState
+    data class Error(val operation: PhotoOperation, val message: String) : PhotoOperationState
+}
 
 class PhotoViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = PhotoRepository.getInstance(application)
@@ -36,6 +49,9 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
         )
+
+    private val _operationState = MutableStateFlow<PhotoOperationState>(PhotoOperationState.Idle)
+    val operationState: StateFlow<PhotoOperationState> = _operationState
 
     init {
         viewModelScope.launch {
@@ -88,14 +104,27 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         longitude: Double? = null
     ) {
         viewModelScope.launch {
-            repository.savePhoto(
-                sourcePath = sourcePath,
-                folderId = folderId,
-                tagIds = tagIds,
-                createdAt = createdAt,
-                latitude = latitude,
-                longitude = longitude
-            )
+            _operationState.value = PhotoOperationState.Loading(PhotoOperation.Save)
+            try {
+                val savedPhoto = repository.savePhoto(
+                    sourcePath = sourcePath,
+                    folderId = folderId,
+                    tagIds = tagIds,
+                    createdAt = createdAt,
+                    latitude = latitude,
+                    longitude = longitude
+                )
+                _operationState.value = if (savedPhoto == null) {
+                    PhotoOperationState.Error(PhotoOperation.Save, "Photo could not be saved.")
+                } else {
+                    PhotoOperationState.Success(PhotoOperation.Save, "Photo saved.")
+                }
+            } catch (exception: Exception) {
+                _operationState.value = PhotoOperationState.Error(
+                    PhotoOperation.Save,
+                    exception.message ?: "Photo could not be saved."
+                )
+            }
         }
     }
 
@@ -111,8 +140,21 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deletePhoto(photoId: String) {
         viewModelScope.launch {
-            repository.deletePhoto(photoId)
+            _operationState.value = PhotoOperationState.Loading(PhotoOperation.Delete)
+            try {
+                repository.deletePhoto(photoId)
+                _operationState.value = PhotoOperationState.Success(PhotoOperation.Delete, "Photo deleted.")
+            } catch (exception: Exception) {
+                _operationState.value = PhotoOperationState.Error(
+                    PhotoOperation.Delete,
+                    exception.message ?: "Photo could not be deleted."
+                )
+            }
         }
+    }
+
+    fun clearOperationState() {
+        _operationState.value = PhotoOperationState.Idle
     }
 
     fun movePhoto(photoId: String, folderId: Long) {

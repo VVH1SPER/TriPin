@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.photoorganizer.data.database.PhotoOrganizerDatabase
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -65,6 +66,73 @@ class PhotoRepositoryTest {
 
         assertNull(database.photoDao().getPhotoById(savedPhoto.id))
         assertFalse(savedFile.exists())
+    }
+
+    @Test
+    fun savePhotoWithUnknownTagDoesNotLeaveDatabaseRecordOrFile() = runBlocking {
+        val folder = repository.ensureSystemFolder()
+        val sourceFile = File(context.cacheDir, "invalid-tag-photo.jpg").apply {
+            writeText("test photo")
+        }
+
+        try {
+            repository.savePhoto(sourceFile.path, folder.id, listOf(999L))
+            error("Saving with an unknown tag should fail")
+        } catch (_: Exception) {
+            // Expected: the Room transaction rolls back the photo insert.
+        }
+
+        assertTrue(database.photoDao().getAllPhotos().first().isEmpty())
+        assertTrue(File(context.filesDir, "photos").listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun savePhotoWithMissingSourceDoesNotChangeDatabaseOrStorage() = runBlocking {
+        val folder = repository.ensureSystemFolder()
+        val photosDirectory = File(context.filesDir, "photos")
+        val filesBefore = photosDirectory.listFiles().orEmpty().map { it.name }.toSet()
+
+        val photo = repository.savePhoto(
+            sourcePath = File(context.cacheDir, "missing-photo.jpg").path,
+            folderId = folder.id,
+            tagIds = emptyList()
+        )
+
+        assertNull(photo)
+        assertTrue(database.photoDao().getAllPhotos().first().isEmpty())
+        assertEquals(filesBefore, photosDirectory.listFiles().orEmpty().map { it.name }.toSet())
+    }
+
+    @Test
+    fun savePhotoWithDirectorySourceDoesNotLeavePartialFile() = runBlocking {
+        val folder = repository.ensureSystemFolder()
+        val sourceDirectory = File(context.cacheDir, "photo-directory").apply {
+            mkdirs()
+            File(this, "nested.txt").writeText("not a photo")
+        }
+        val photosDirectory = File(context.filesDir, "photos")
+        val filesBefore = photosDirectory.listFiles().orEmpty().map { it.name }.toSet()
+
+        val photo = repository.savePhoto(sourceDirectory.path, folder.id, emptyList())
+
+        assertNull(photo)
+        assertTrue(database.photoDao().getAllPhotos().first().isEmpty())
+        assertEquals(filesBefore, photosDirectory.listFiles().orEmpty().map { it.name }.toSet())
+    }
+
+    @Test
+    fun deletePhotoRemovesDatabaseRecordWhenLocalFileIsAlreadyMissing() = runBlocking {
+        val folder = repository.ensureSystemFolder()
+        val sourceFile = File(context.cacheDir, "missing-before-delete.jpg").apply {
+            writeText("test photo")
+        }
+        val photo = requireNotNull(repository.savePhoto(sourceFile.path, folder.id, emptyList()))
+        val savedFile = repository.getPhotoFile(photo)
+        assertTrue(savedFile.delete())
+
+        repository.deletePhoto(photo.id)
+
+        assertNull(database.photoDao().getPhotoById(photo.id))
     }
 
     @Test

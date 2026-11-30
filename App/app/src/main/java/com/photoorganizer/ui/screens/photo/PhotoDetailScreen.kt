@@ -39,6 +39,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.photoorganizer.location.resolveCity
+import com.photoorganizer.ui.viewmodel.PhotoOperation
+import com.photoorganizer.ui.viewmodel.PhotoOperationState
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
 import java.util.Locale
@@ -52,13 +54,25 @@ fun PhotoDetailScreen(
 ) {
     val context = LocalContext.current
     val photo by viewModel.getPhotoById(photoId).collectAsState()
+    val operationState by viewModel.operationState.collectAsState()
+    val deleteError = operationState as? PhotoOperationState.Error
     var tags by remember(photoId) { mutableStateOf(emptyList<String>()) }
     var city by remember(photoId) { mutableStateOf<String?>(null) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
 
     LaunchedEffect(photoId) {
+        viewModel.clearOperationState()
         tags = viewModel.getTagsForPhotoSuspend(photoId).map { it.name }
+    }
+
+    LaunchedEffect(operationState) {
+        val success = operationState as? PhotoOperationState.Success
+        if (success?.operation == PhotoOperation.Delete
+        ) {
+            viewModel.clearOperationState()
+            onBack()
+        }
     }
 
     val currentPhoto = photo
@@ -161,6 +175,12 @@ fun PhotoDetailScreen(
             Text("Location: $locationText")
             city?.let { Text("City: $it") }
             Text("Tags: ${tags.joinToString()}")
+            if (deleteError?.operation == PhotoOperation.Delete) {
+                Text(
+                    text = deleteError.message,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         }
     }
 
@@ -174,7 +194,6 @@ fun PhotoDetailScreen(
                     onClick = {
                         viewModel.deletePhoto(photoId)
                         showDeleteConfirmation = false
-                        onBack()
                     }
                 ) { Text("Delete") }
             },
