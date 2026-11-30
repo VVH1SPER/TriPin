@@ -198,7 +198,7 @@ Lokálna čakajúca práca pre fotografiu, pri ktorej sa majú po obnovení siet
 
 ### PlaceSuggestion
 
-Dočasný výsledok geokódovania, ktorý sa zobrazí používateľovi na potvrdenie. Potvrdený návrh sa uloží do `Photo`.
+Dočasný výsledok geokódovania, ktorý sa zobrazí používateľovi na potvrdenie. Potvrdený návrh sa v aktuálnej verzii uloží ako lokačná značka (`isLocation = true`) a priradí sa k fotografii cez `PhotoTag`; samostatná entita `Place` je budúce rozšírenie.
 
 - `providerId`, `name`, `cityName`, `countryCode` — identita a zobrazované údaje.
 - `latitude`, `longitude`, `distanceMeters` — poloha a vzdialenosť od fotografie.
