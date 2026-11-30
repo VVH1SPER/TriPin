@@ -92,6 +92,23 @@ class PhotoRepository internal constructor(
         return tagDao.getTagById(id)
     }
 
+    suspend fun createOrGetTag(name: String): TagEntity? {
+        val normalized = name.trim()
+        if (normalized.isEmpty()) return null
+
+        val normalizedName = normalized.lowercase()
+        return tagDao.getTagByNormalizedName(normalizedName)
+            ?: runCatching {
+                val id = tagDao.insertTag(
+                    TagEntity(
+                        name = normalized,
+                        normalizedName = normalizedName
+                    )
+                )
+                tagDao.getTagById(id)
+            }.getOrNull()
+    }
+
     suspend fun renameTag(tagId: Long, newName: String) {
         val normalized = newName.trim()
         val normalizedName = normalized.lowercase()

@@ -83,6 +83,10 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    suspend fun createOrGetTag(name: String): TagEntity? {
+        return repository.createOrGetTag(name)
+    }
+
     fun renameTag(tagId: Long, newName: String) {
         viewModelScope.launch {
             repository.renameTag(tagId, newName)

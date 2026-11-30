@@ -183,4 +183,13 @@ class PhotoRepositoryTest {
         repository.deleteTag(beach.id)
         assertEquals(listOf("Trips"), repository.getTagsForPhoto(firstPhoto.id).map { it.name })
     }
+
+    @Test
+    fun createOrGetTagReusesExistingTag() = runBlocking {
+        val first = requireNotNull(repository.createOrGetTag("Bratislava Castle"))
+        val second = requireNotNull(repository.createOrGetTag(" bratislava castle "))
+
+        assertEquals(first.id, second.id)
+        assertEquals(1, database.tagDao().getTagsByIds(listOf(first.id)).size)
+    }
 }
