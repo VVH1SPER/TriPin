@@ -14,6 +14,33 @@ data class PlaceSearchResult(
     val longitude: Double
 )
 
+suspend fun resolveCityFromMap(latitude: Double, longitude: Double): String? = withContext(Dispatchers.IO) {
+    val connection = (URL(
+        "https://photon.komoot.io/reverse?lat=$latitude&lon=$longitude&limit=1"
+    ).openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        connectTimeout = 5_000
+        readTimeout = 5_000
+        setRequestProperty("User-Agent", "TriPin/1.0 (Android photo organizer)")
+    }
+
+    try {
+        if (connection.responseCode !in 200..299) return@withContext null
+        val response = connection.inputStream.bufferedReader().use { it.readText() }
+        val feature = JSONObject(response)
+            .optJSONArray("features")
+            ?.optJSONObject(0)
+            ?: return@withContext null
+        val properties = feature.optJSONObject("properties") ?: return@withContext null
+        listOf("city", "town", "municipality")
+            .firstNotNullOfOrNull { key -> properties.optString(key).trim().takeIf { it.isNotEmpty() } }
+    } catch (_: Exception) {
+        null
+    } finally {
+        connection.disconnect()
+    }
+}
+
 suspend fun searchPlaces(
     query: String,
     latitude: Double?,

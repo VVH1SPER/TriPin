@@ -16,6 +16,7 @@ suspend fun resolveCity(
     latitude: Double,
     longitude: Double
 ): String? = withContext(Dispatchers.IO) {
+    resolveCityFromMap(latitude, longitude)?.let { return@withContext it }
     if (!Geocoder.isPresent()) return@withContext null
 
     try {
