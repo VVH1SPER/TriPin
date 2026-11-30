@@ -369,7 +369,7 @@ Ako používateľ chcem dostať návrhy mesta a blízkych miest, aby som mohol f
 - Každý návrh obsahuje názov a vzdialenosť.
 - Návrh sa nepriradí bez potvrdenia používateľom.
 - Používateľ môže vybrať `Iné miesto` alebo `Preskočiť`.
-- Vybrané miesto sa uloží ako štruktúrovaný `placeId`/názov, nie ako bežná značka.
+- Vybrané miesto sa v aktuálnej verzii uloží ako lokačná značka s `isLocation = true`, oddelená od bežných značiek; samostatný `Place` model je budúce rozšírenie.
 
 **Tasks:**
 - Zaviesť `GeocodingProvider` ako vymeniteľné rozhranie.

@@ -167,7 +167,7 @@ Tieto rozhodnutia nahrádzajú pôvodné otvorené otázky. Ak sa zmenia, musí 
 - Základná hierarchia mapy je `Krajina → Mesto → Miesto → Fotografie`. Krajina je voliteľná a môže sa skryť v používateľskom rozhraní.
 - Automaticky navrhnuté miesto sa nikdy nepriradí bez potvrdenia používateľom.
 - Návrhy najbližších miest sa zobrazia ako voliteľné možnosti s názvom a vzdialenosťou. Používateľ môže vybrať `Iné miesto` alebo `Preskočiť`.
-- Miesto sa ukladá ako štruktúrovaný údaj (`placeId`, názov, súradnice, zdroj), nie ako bežná používateľská značka.
+- Potvrdené miesto sa v aktuálnej verzii ukladá ako samostatná lokačná značka (`isLocation = true`), oddelená od bežných používateľských značiek. Súradnice zostávajú uložené priamo pri fotografii; samostatný `Place` model je budúce rozšírenie.
 - Ak nie je dostupná sieť, súradnice zostanú uložené a nedokončené určenie mesta alebo miesta sa zaradí do lokálnej čakajúcej práce. Po obnovení siete sa spracovanie môže zopakovať.
 - Ak geokódovanie zlyhá opakovane, fotografia zostane použiteľná so súradnicami alebo bez lokácie a používateľ dostane možnosť zadať mesto ručne.
 - Centrum skupiny mesta poskytne geokódovací zdroj. Ak nie je dostupné, použije sa priemer súradníc fotografií patriacich do skupiny ako dočasná vizualizácia.
@@ -184,7 +184,7 @@ Tieto rozhodnutia nahrádzajú pôvodné otvorené otázky. Ak sa zmenia, musí 
 - Pri odstránení značky sa odstránia iba značka a jej väzby; fotografie zostanú zachované.
 - Export podporuje jednu alebo viac fotografií; presný limit a formáty sa určia podľa Android Storage Access Framework bez umelého limitu v doménovej logike.
 - Výlet môže byť vytvorený z existujúcich fotografií; prázdny výlet nie je podmienkou MVP.
-- Pri rovnakej lokalite sa v prvej verzii používa stabilný `placeId`, ak ho poskytne geokódovací zdroj. Samotný zobrazovaný názov nie je identifikátor.
+- Pri rovnakej lokalite sa v aktuálnej verzii používa normalizovaný názov lokačnej značky spolu s príznakom `isLocation`; stabilný `placeId` a samostatný `Place` model zostávajú budúcim rozšírením.
 
 ## 7. Akceptačné kritériá
 

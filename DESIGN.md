@@ -163,7 +163,7 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 - `latitude`, `longitude` — voliteľné súradnice v desatinných stupňoch, uložené okamžite, keď sú dostupné.
 - `locationStatus` — stav `UNKNOWN`, `COORDINATES_ONLY`, `RESOLVED` alebo `MANUALLY_SET`.
 - `countryCode`, `cityName` — voliteľné údaje odvodené reverse geocodingom alebo zadané používateľom.
-- `placeId`, `placeName`, `placeLatitude`, `placeLongitude` — voliteľné potvrdené štruktúrované miesto; nie je to používateľská značka.
+- Potvrdené miesto sa v aktuálnej verzii reprezentuje samostatnou lokačnou značkou s príznakom `isLocation`; nejde o bežnú používateľskú značku. Samostatné polia `placeId`, `placeName`, `placeLatitude` a `placeLongitude` sú pripravené ako budúce rozšírenie.
 - `locationUpdatedAt` — čas poslednej zmeny údajov o lokalite.
 
 ### Folder
@@ -178,6 +178,7 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 - `id` — identifikátor značky.
 - `name` — zobrazovaný názov značky.
 - `normalizedName` — normalizovaný názov na vyhľadávanie a kontrolu duplicít.
+- `isLocation` — rozlíšenie lokačnej značky od bežnej používateľskej značky.
 - `color` — voliteľná farba značky.
 - `createdAt` — čas vytvorenia.
 
@@ -264,7 +265,7 @@ Každá obrazovka pracujúca s dátami má definovať:
 2. Fotografovať z vnoreného priečinka a overiť, že tento priečinok je predvoleným cieľom.
 3. Odmietnuť oprávnenie na polohu a overiť, že fotografiu je stále možné uložiť.
 4. Uložiť fotografiu so súradnicami bez siete a overiť, že vznikne čakajúca práca na neskoršie určenie mesta.
-5. Zobraziť návrhy miest, potvrdiť jednu z nich a overiť, že sa uloží ako `Place`, nie ako bežná značka.
+5. Zobraziť návrhy miest, potvrdiť jednu z nich a overiť, že sa uloží ako lokačná značka oddelená od bežných značiek.
 6. Priradiť fotografii viacero značiek a overiť výsledky vyhľadávania AND aj OR.
 7. Presunúť fotografiu medzi priečinkami a overiť zachovanie značiek a metadát.
 8. Odstrániť priečinok s vnoreným obsahom a overiť potvrdenie aj odstránenie súborov a záznamov.
