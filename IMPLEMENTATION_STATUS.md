@@ -7,7 +7,7 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 - Dátum: 2026-11-30
 - Projekt: Android aplikácia TriPin
 - Stav zostavenia: `App/gradlew.bat assembleDebug` prešiel úspešne
-- Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory
+- Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory. Compose UI test pre hierarchiu sa úspešne kompiluje cez `App/gradlew.bat assembleDebugAndroidTest`, ale na tomto počítači nebolo dostupné zariadenie na jeho spustenie.
 - Zdroj overenia: aktuálny zdrojový kód v `App/app/src/main/`
 
 ## Súhrn
@@ -22,7 +22,7 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Kamera | Čiastočne hotové | CameraX vytvorí fotografiu do cache a zobrazí náhľad. |
 | Opakované fotografovanie | Čiastočne hotové | Náhľad umožňuje návrat ku kamere, ale tok nemá úplné chybové stavy. |
 | Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a záznam fotografie aj väzby tagov sa ukladajú v Room transakcii. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. UI zobrazuje stav úspechu alebo chyby. |
-| Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI zobrazuje priečinky ako karty v mriežke, naviguje po vnorených úrovniach, zobrazuje cestu a na každej úrovni ukazuje iba priame fotografie. Samostatné integračné UI testy ešte chýbajú. |
+| Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI zobrazuje priečinky ako karty v mriežke, naviguje po vnorených úrovniach, zobrazuje cestu a na každej úrovni ukazuje iba priame fotografie. Compose UI test pokrýva vytvorenie priečinka, otvorenie a návrat na rodičovskú úroveň; jeho spustenie ešte vyžaduje Android zariadenie alebo emulátor. |
 | Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v štvorcovej mriežke s orezaným náhľadom a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
 | Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a značky; mazanie čaká na výsledok repository operácie a pri chybe zostane na detaile, ale export a úpravy metadát stále chýbajú. |
@@ -60,7 +60,7 @@ Uloženie a odstránenie fotografie teraz vystavujú stav `Loading/Success/Error
 ## Poradie ďalšej implementácie
 
 1. Doplniť testy zlyhania súborového systému pri mazaní.
-2. Doplniť integračné UI testy hierarchie priečinkov.
+2. Spustiť Compose UI test hierarchie na Android emulátore a doplniť test mazania/premenovania.
 3. Dokončiť automatizované testy správy značiek a vyhľadávania AND/OR.
 4. Pridať získanie GPS súradníc pri fotografovaní a bezpečné spracovanie oprávnenia.
 5. Pridať manuálnu lokáciu a stav `Lokácia neuvedená`.
