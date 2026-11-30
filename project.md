@@ -40,7 +40,7 @@ MVP bude Android aplikácia, ktorá umožní používateľovi vytvoriť fotograf
 - triedenie fotografií podľa dátumu,
 - zobrazenie základných informácií o fotografii,
 - odstránenie fotografie,
-- export fotografie alebo priečinka mimo aplikácie.
+- export jednej alebo viacerých vybraných fotografií mimo aplikácie; export celého priečinka je mimo rozsahu MVP.
 
 ### Geolokácia v MVP
 

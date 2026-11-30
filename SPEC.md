@@ -186,3 +186,23 @@ Tieto rozhodnutia nahrádzajú pôvodné otvorené otázky. Ak sa zmenia, musí 
 - Výlet môže byť vytvorený z existujúcich fotografií; prázdny výlet nie je podmienkou MVP.
 - Pri rovnakej lokalite sa v prvej verzii používa stabilný `placeId`, ak ho poskytne geokódovací zdroj. Samotný zobrazovaný názov nie je identifikátor.
 
+## 7. Akceptačné kritériá
+
+Požiadavka sa považuje za hotovú až vtedy, keď:
+
+- je implementovaná v zdrojovom kóde a správanie zodpovedá tejto špecifikácii;
+- prechádza relevantnými unit, repository alebo UI testami; ak test vyžaduje fyzické zariadenie, musí byť uvedené, že bol iba skompilovaný;
+- zlyhanie oprávnenia, siete, úložiska alebo vstupu nevedie k strate už uložených fotografií ani k poškodeniu databázy;
+- používateľ dostane zrozumiteľný stav úspechu, načítavania alebo chyby;
+- zmena dátového modelu obsahuje explicitnú Room migráciu a aktualizáciu dokumentácie;
+- po dokončení sa aktualizuje `IMPLEMENTATION_STATUS.md` a overí sa `git diff --check`.
+
+## 8. Pravidlá pre agenta
+
+- Pred zmenou prečítať relevantné časti `SPEC.md`, `DESIGN.md`, `CODE_STRUCTURE.md` a `IMPLEMENTATION_STATUS.md`.
+- Zachovať existujúce používateľské zmeny a neupravovať nesúvisiace súbory.
+- Nepoužívať deštruktívnu migráciu databázy ani mazať používateľské fotografie pri oprave schémy.
+- Pri externom zdroji uviesť jeho účel, obmedzenia, atribúciu a správanie bez siete; tajomstvá a API kľúče neukladať do repozitára.
+- Po každej významnej zmene spustiť primeranú kontrolu, stručne opísať výsledok a navrhnúť samostatné commit message.
+- Ak sa požiadavky v dokumentoch rozchádzajú, za zdroj pravdy považovať tento `SPEC.md` a rozpor opraviť v ostatných dokumentoch.
+
