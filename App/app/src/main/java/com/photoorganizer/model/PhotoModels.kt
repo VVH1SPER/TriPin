@@ -16,12 +16,13 @@ data class FolderEntity(
 
 @Entity(
     tableName = "tags",
-    indices = [Index(value = ["normalizedName"], unique = true)]
+    indices = [Index(value = ["normalizedName", "isLocation"], unique = true)]
 )
 data class TagEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val normalizedName: String,
+    val isLocation: Boolean = false,
     val color: String? = null,
     val createdAt: Long = System.currentTimeMillis()
 )

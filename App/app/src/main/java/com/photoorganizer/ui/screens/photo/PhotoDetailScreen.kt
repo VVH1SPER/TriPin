@@ -16,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,14 +58,17 @@ fun PhotoDetailScreen(
     val photo by viewModel.getPhotoById(photoId).collectAsState()
     val operationState by viewModel.operationState.collectAsState()
     val deleteError = operationState as? PhotoOperationState.Error
-    var tags by remember(photoId) { mutableStateOf(emptyList<String>()) }
+    var tags by remember(photoId) { mutableStateOf(emptyList<com.photoorganizer.model.TagEntity>()) }
     var city by remember(photoId) { mutableStateOf<String?>(null) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showActionsMenu by remember { mutableStateOf(false) }
+    var showEditTagsDialog by remember { mutableStateOf(false) }
+    var editedTagIds by remember { mutableStateOf(emptySet<Long>()) }
 
     LaunchedEffect(photoId) {
         viewModel.clearOperationState()
-        tags = viewModel.getTagsForPhotoSuspend(photoId).map { it.name }
+        tags = viewModel.getTagsForPhotoSuspend(photoId)
+        editedTagIds = tags.map { it.id }.toSet()
     }
 
     LaunchedEffect(operationState) {
@@ -175,7 +179,14 @@ fun PhotoDetailScreen(
             Text(String.format(Locale.US, "Size: %.2f MB", sizeInMegabytes))
             Text("Location: $locationText")
             city?.let { Text("City: $it") }
-            Text("Tags: ${tags.joinToString()}")
+            Text("Location tags: ${tags.filter { it.isLocation }.joinToString { it.name.ifBlank { "Unnamed" } }}")
+            Text("Other tags: ${tags.filter { !it.isLocation }.joinToString { it.name.ifBlank { "Unnamed" } }}")
+            Button(onClick = {
+                editedTagIds = tags.map { it.id }.toSet()
+                showEditTagsDialog = true
+            }) {
+                Text("Edit tags")
+            }
             if (deleteError?.operation == PhotoOperation.Delete) {
                 Text(
                     text = deleteError.message,
@@ -200,6 +211,59 @@ fun PhotoDetailScreen(
             },
             dismissButton = {
                 Button(onClick = { showDeleteConfirmation = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (showEditTagsDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditTagsDialog = false },
+            title = { Text("Edit tags") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Location tags", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        viewModel.tags.collectAsState().value.filter { it.isLocation }.forEach { tag ->
+                            FilterChip(
+                                selected = tag.id in editedTagIds,
+                                onClick = {
+                                    editedTagIds = if (tag.id in editedTagIds) {
+                                        editedTagIds - tag.id
+                                    } else {
+                                        editedTagIds + tag.id
+                                    }
+                                },
+                                label = { Text(tag.name) }
+                            )
+                        }
+                    }
+                    Text("Other tags", style = MaterialTheme.typography.labelLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        viewModel.tags.collectAsState().value.filter { !it.isLocation }.forEach { tag ->
+                            FilterChip(
+                                selected = tag.id in editedTagIds,
+                                onClick = {
+                                    editedTagIds = if (tag.id in editedTagIds) {
+                                        editedTagIds - tag.id
+                                    } else {
+                                        editedTagIds + tag.id
+                                    }
+                                },
+                                label = { Text(tag.name) }
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.setPhotoTags(photoId, editedTagIds.toList())
+                    tags = viewModel.tags.value.filter { it.id in editedTagIds }
+                    showEditTagsDialog = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                Button(onClick = { showEditTagsDialog = false }) { Text("Cancel") }
             }
         )
     }

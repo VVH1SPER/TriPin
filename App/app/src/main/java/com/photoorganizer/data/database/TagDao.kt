@@ -18,11 +18,15 @@ interface TagDao {
     @Query("SELECT * FROM tags WHERE id = :tagId")
     suspend fun getTagById(tagId: Long): TagEntity?
 
-    @Query("SELECT * FROM tags WHERE normalizedName = :normalizedName LIMIT 1")
-    suspend fun getTagByNormalizedName(normalizedName: String): TagEntity?
+    @Query("SELECT * FROM tags WHERE normalizedName = :normalizedName AND isLocation = :isLocation LIMIT 1")
+    suspend fun getTagByNormalizedName(normalizedName: String, isLocation: Boolean): TagEntity?
 
-    @Query("SELECT EXISTS(SELECT 1 FROM tags WHERE normalizedName = :normalizedName AND id != :excludedTagId)")
-    suspend fun existsWithNormalizedName(normalizedName: String, excludedTagId: Long = 0): Boolean
+    @Query("SELECT EXISTS(SELECT 1 FROM tags WHERE normalizedName = :normalizedName AND isLocation = :isLocation AND id != :excludedTagId)")
+    suspend fun existsWithNormalizedName(
+        normalizedName: String,
+        isLocation: Boolean,
+        excludedTagId: Long = 0
+    ): Boolean
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTag(tag: TagEntity): Long

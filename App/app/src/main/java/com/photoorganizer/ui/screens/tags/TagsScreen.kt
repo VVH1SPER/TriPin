@@ -50,6 +50,8 @@ fun TagsScreen(
     val visibleTags = tags.filter { tag ->
         tag.name.contains(searchQuery.trim(), ignoreCase = true)
     }
+    val visibleLocationTags = visibleTags.filter { it.isLocation }
+    val visibleOtherTags = visibleTags.filter { !it.isLocation }
 
     Scaffold(
         topBar = {
@@ -114,27 +116,33 @@ fun TagsScreen(
                 singleLine = true
             )
 
-            visibleTags.forEach { tag ->
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(tag.name)
-                        Row {
-                            IconButton(onClick = {
-                                renameName = tag.name
-                                tagError = null
-                                tagToRename = tag
-                            }) {
-                                Icon(Icons.Default.Edit, contentDescription = "Rename tag")
-                            }
-                            IconButton(onClick = { tagToDelete = tag }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete tag")
+            listOf(
+                "Location tags" to visibleLocationTags,
+                "Other tags" to visibleOtherTags
+            ).forEach { (title, group) ->
+                if (group.isNotEmpty()) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    group.forEach { tag ->
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(tag.name)
+                                Row {
+                                    IconButton(onClick = {
+                                        renameName = tag.name
+                                        tagError = null
+                                        tagToRename = tag
+                                    }) {
+                                        Icon(Icons.Default.Edit, contentDescription = "Rename tag")
+                                    }
+                                    IconButton(onClick = { tagToDelete = tag }) {
+                                        Icon(Icons.Default.Delete, contentDescription = "Delete tag")
+                                    }
+                                }
                             }
                         }
                     }

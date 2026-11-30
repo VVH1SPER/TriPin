@@ -23,13 +23,13 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Opakované fotografovanie | Čiastočne hotové | Náhľad umožňuje návrat ku kamere, ale tok nemá úplné chybové stavy. |
 | Uloženie fotografie | Čiastočne hotové | Súbor sa kopíruje do interného úložiska a záznam fotografie aj väzby tagov sa ukladajú v Room transakcii. Pri zlyhaní zápisu sa dočasný súbor odstráni; rozmery súboru sa stále ukladajú ako `0`. UI zobrazuje stav úspechu alebo chyby. |
 | Priečinky | Čiastočne hotové | Vytvorenie, premenovanie a rekurzívne mazanie existujú; UI zobrazuje priečinky ako karty v mriežke, naviguje po vnorených úrovniach, zobrazuje cestu a na každej úrovni ukazuje iba priame fotografie. Compose UI test pokrýva vytvorenie priečinka, otvorenie a návrat na rodičovskú úroveň; jeho spustenie ešte vyžaduje Android zariadenie alebo emulátor. |
-| Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; obrazovka obsahuje vyhľadávanie tagov a hlavná obrazovka filtruje fotografie v režime ANY/ALL. Databázová kontrola zabraňuje duplicitným normalizovaným názvom. |
+| Značky | Čiastočne hotové | Vytvorenie, premenovanie a mazanie s potvrdením existuje; lokačné a ostatné tagy sa rozlišujú samostatným príznakom. Kamera ponúka vyhľadávanie miest cez Photon a detail fotografie umožňuje meniť priradené tagy. |
 | Galéria | Čiastočne hotové | Fotografie sa zobrazujú v štvorcovej mriežke s orezaným náhľadom a možno otvoriť detail. Triedenie, výber a úplná galéria chýbajú. |
-| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a značky; mazanie čaká na výsledok repository operácie a pri chybe zostane na detaile, ale export a úpravy metadát stále chýbajú. |
+| Detail fotografie | Čiastočne hotové | Zobrazí súbor, čas, veľkosť v MB, GPS súradnice, mesto a oddelené skupiny tagov; tlačidlo `Edit tags` umožňuje lokačné aj ostatné tagy pridať alebo odstrániť. |
 | Export | Čiastočne hotové | Detail fotografie aj režim výberu v galérii zdieľajú jednu alebo viac fotografií cez Android Sharesheet pomocou obmedzených `FileProvider` URI; originály zostávajú v internom úložisku. Výber fotografií je zatiaľ dostupný iba v aktuálnom priečinku. |
 | GPS súradnice | Čiastočne hotové | Kamera žiada o presnú alebo približnú polohu, používa aktuálnu alebo poslednú známu polohu, umožňuje opakovať získanie polohy pred uložením a ukladá `latitude`/`longitude` pri fotografii. Chýba ešte testovanie odmietnutia oprávnenia na zariadení. |
 | Mesto a krajina | Čiastočne hotové | Mesto sa zisťuje z GPS cez Android `Geocoder` a zobrazuje sa pri náhľade aj v detaile fotografie. Krajina, manuálne zadanie a opakované spracovanie po zlyhaní ešte chýbajú. |
-| Geografické miesta | Čiastočne hotové | Kamera počas náhľadu ponúkne názov miesta z Android `Geocoder` ako nepotvrdený návrh. Ak sa vhodná pamiatka nenájde, zobrazí sa informácia a tlačidlo `+` na manuálne pridanie vlastného miesta ako tagu. Plnohodnotný POI provider a perzistentný `Place` model ešte chýbajú. |
+| Geografické miesta | Čiastočne hotové | Kamera ponúka vyhľadávanie názvov miest cez Photon s preferenciou výsledkov pri aktuálnej polohe; výsledky sa ukladajú ako lokačné tagy. Android `Geocoder` ostáva ako doplnkový návrh, plnohodnotný perzistentný `Place` model ešte chýba. |
 | Spracovanie po obnovení siete | Nehotové | `LocationResolutionJob`, WorkManager a opakovanie geokódovania neexistujú. |
 | Mapa cestovania | Nehotové | Neexistuje obrazovka mapy ani zoskupenie `Krajina → Mesto → Miesto → Fotografie`. |
 | Nastavenia | Nehotové | DataStore je v závislostiach, ale obrazovka a uložené nastavenia nie sú implementované. |
@@ -47,7 +47,7 @@ Repository teraz prechádza strom vnorených priečinkov, maže súvisiace fotog
 
 ### Migrácia databázy
 
-Databáza je vo verzii 2 a obsahuje migráciu pre jedinečný index `tags.normalizedName`; deštruktívny fallback bol odstránený. Ďalšie zmeny dátového modelu musia mať explicitné migrácie.
+  Databáza je vo verzii 3 a obsahuje migrácie pre jedinečný index `tags.normalizedName` aj nový príznak `tags.isLocation`; deštruktívny fallback bol odstránený. Ďalšie zmeny dátového modelu musia mať explicitné migrácie.
 
 ### Značky majú databázovú ochranu proti duplicite
 

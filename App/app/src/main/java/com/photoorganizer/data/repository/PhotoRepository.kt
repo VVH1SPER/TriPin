@@ -78,31 +78,33 @@ class PhotoRepository internal constructor(
         return listOf(folder) + descendants.flatMap { collectFolderTree(it) }
     }
 
-    suspend fun createTag(name: String): TagEntity? {
+    suspend fun createTag(name: String, isLocation: Boolean = false): TagEntity? {
         val normalized = name.trim()
         if (normalized.isEmpty()) return null
         val normalizedName = normalized.lowercase()
-        if (tagDao.existsWithNormalizedName(normalizedName)) return null
+        if (tagDao.existsWithNormalizedName(normalizedName, isLocation)) return null
 
         val tag = TagEntity(
             name = normalized,
-            normalizedName = normalizedName
+            normalizedName = normalizedName,
+            isLocation = isLocation
         )
         val id = tagDao.insertTag(tag)
         return tagDao.getTagById(id)
     }
 
-    suspend fun createOrGetTag(name: String): TagEntity? {
+    suspend fun createOrGetTag(name: String, isLocation: Boolean = false): TagEntity? {
         val normalized = name.trim()
         if (normalized.isEmpty()) return null
 
         val normalizedName = normalized.lowercase()
-        return tagDao.getTagByNormalizedName(normalizedName)
+        return tagDao.getTagByNormalizedName(normalizedName, isLocation)
             ?: runCatching {
                 val id = tagDao.insertTag(
                     TagEntity(
                         name = normalized,
-                        normalizedName = normalizedName
+                        normalizedName = normalizedName,
+                        isLocation = isLocation
                     )
                 )
                 tagDao.getTagById(id)
@@ -112,7 +114,10 @@ class PhotoRepository internal constructor(
     suspend fun renameTag(tagId: Long, newName: String) {
         val normalized = newName.trim()
         val normalizedName = normalized.lowercase()
-        if (normalized.isNotEmpty() && !tagDao.existsWithNormalizedName(normalizedName, tagId)) {
+        val existingTag = tagDao.getTagById(tagId)
+        if (normalized.isNotEmpty() && existingTag != null &&
+            !tagDao.existsWithNormalizedName(normalizedName, existingTag.isLocation, tagId)
+        ) {
             tagDao.renameTag(tagId, normalized, normalizedName)
         }
     }

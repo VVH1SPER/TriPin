@@ -70,6 +70,8 @@ import coil.request.ImageRequest
 import com.photoorganizer.location.PlaceSuggestion
 import com.photoorganizer.location.resolveCity
 import com.photoorganizer.location.resolvePlaceSuggestion
+import com.photoorganizer.location.PlaceSearchResult
+import com.photoorganizer.location.searchPlaces
 import com.photoorganizer.ui.viewmodel.PhotoOperation
 import com.photoorganizer.ui.viewmodel.PhotoOperationState
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
@@ -78,6 +80,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.concurrent.Executor
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,6 +110,8 @@ fun CameraScreen(
     var photoLocation by remember { mutableStateOf<Location?>(null) }
     var photoCity by remember { mutableStateOf<String?>(null) }
     var photoPlaceSuggestion by remember { mutableStateOf<PlaceSuggestion?>(null) }
+    var placeQuery by remember { mutableStateOf("") }
+    var placeSearchResults by remember { mutableStateOf(emptyList<PlaceSearchResult>()) }
     val coroutineScope = rememberCoroutineScope()
 
     fun updatePhotoLocation(location: Location?) {
@@ -134,6 +139,19 @@ fun CameraScreen(
     LaunchedEffect(folders) {
         if (selectedFolderId == 0L && folders.isNotEmpty()) {
             selectedFolderId = folders.firstOrNull { it.isSystem }?.id ?: folders.first().id
+        }
+    }
+
+    LaunchedEffect(placeQuery, photoLocation) {
+        if (placeQuery.trim().length < 3) {
+            placeSearchResults = emptyList()
+        } else {
+            delay(400)
+            placeSearchResults = searchPlaces(
+                query = placeQuery,
+                latitude = photoLocation?.latitude,
+                longitude = photoLocation?.longitude
+            )
         }
     }
 
@@ -284,11 +302,41 @@ fun CameraScreen(
                 )
             }
             if (photoLocation != null) {
+                Text("Location tags", style = MaterialTheme.typography.titleMedium)
+                OutlinedTextField(
+                    value = placeQuery,
+                    onValueChange = { placeQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Search place on map") },
+                    singleLine = true
+                )
+                placeSearchResults.forEach { result ->
+                    TextButton(
+                        onClick = {
+                            coroutineScope.launch {
+                                val tag = viewModel.createOrGetTag(result.name, isLocation = true)
+                                if (tag != null) selectedTagIds = selectedTagIds + tag.id
+                                placeQuery = ""
+                                placeSearchResults = emptyList()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text(result.name)
+                            Text(
+                                result.displayName,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
                 PlaceTagRecommendation(
                     suggestion = photoPlaceSuggestion,
                     onAddTag = { tagName ->
                         coroutineScope.launch {
-                            val tag = viewModel.createOrGetTag(tagName)
+                            val tag = viewModel.createOrGetTag(tagName, isLocation = true)
                             if (tag != null) {
                                 selectedTagIds = selectedTagIds + tag.id
                             }
@@ -320,12 +368,12 @@ fun CameraScreen(
                 }
             }
 
-            Text("Choose tags")
+            Text("Other tags", style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                tags.forEach { tag ->
+                tags.filter { !it.isLocation }.forEach { tag ->
                     FilterChip(
                         selected = tag.id in selectedTagIds,
                         onClick = {

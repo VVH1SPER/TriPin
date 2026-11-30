@@ -47,6 +47,9 @@ app/
     │   ├── model/
     │   │   └── PhotoModels.kt            # Room entity a modely fotografií,
     │   │                                 # priečinkov a tagov
+    │   ├── location/
+    │   │   ├── LocationResolver.kt       # Reverse geocoding GPS polohy
+    │   │   └── PlaceSearch.kt            # Vyhľadávanie miest cez Photon
     │   ├── data/
     │   │   ├── database/
     │   │   │   ├── PhotoOrganizerDatabase.kt # Room databáza a singleton
