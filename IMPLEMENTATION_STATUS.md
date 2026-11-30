@@ -29,7 +29,7 @@ Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná na
 | Export | Čiastočne hotové | Detail fotografie aj režim výberu v galérii zdieľajú jednu alebo viac fotografií cez Android Sharesheet pomocou obmedzených `FileProvider` URI; originály zostávajú v internom úložisku. Výber fotografií je zatiaľ dostupný iba v aktuálnom priečinku. |
 | GPS súradnice | Čiastočne hotové | Kamera žiada o presnú alebo približnú polohu, používa aktuálnu alebo poslednú známu polohu, umožňuje opakovať získanie polohy pred uložením a ukladá `latitude`/`longitude` pri fotografii. Chýba ešte testovanie odmietnutia oprávnenia na zariadení. |
 | Mesto a krajina | Čiastočne hotové | Mesto sa zisťuje z GPS cez Android `Geocoder` a zobrazuje sa pri náhľade aj v detaile fotografie. Krajina, manuálne zadanie a opakované spracovanie po zlyhaní ešte chýbajú. |
-| Geografické miesta | Nehotové | `Place`, návrhy miest a potvrdenie používateľom neexistujú. |
+| Geografické miesta | Čiastočne hotové | Kamera počas náhľadu ponúkne názov miesta z Android `Geocoder` ako nepotvrdený návrh. Ak sa vhodná pamiatka nenájde, zobrazí sa informácia a tlačidlo `+` na manuálne pridanie vlastného miesta ako tagu. Plnohodnotný POI provider a perzistentný `Place` model ešte chýbajú. |
 | Spracovanie po obnovení siete | Nehotové | `LocationResolutionJob`, WorkManager a opakovanie geokódovania neexistujú. |
 | Mapa cestovania | Nehotové | Neexistuje obrazovka mapy ani zoskupenie `Krajina → Mesto → Miesto → Fotografie`. |
 | Nastavenia | Nehotové | DataStore je v závislostiach, ale obrazovka a uložené nastavenia nie sú implementované. |
@@ -64,9 +64,9 @@ Uloženie a odstránenie fotografie teraz vystavujú stav `Loading/Success/Error
 3. Dokončiť automatizované testy správy značiek a vyhľadávania AND/OR.
 4. Pridať získanie GPS súradníc pri fotografovaní a bezpečné spracovanie oprávnenia.
 5. Pridať manuálnu lokáciu a stav `Lokácia neuvedená`.
-6. Pridať `Place`, návrhy miest a asynchrónne geokódovanie.
+6. Nahradiť heuristiku Android `Geocoder` skutočným POI providerom a pridať perzistentný `Place` model.
 7. Pridať opakované spracovanie lokácie po obnovení siete.
-8. Doplniť UI test exportu viacerých fotografií a export naprieč priečinkami, potom lokalizáciu a testy.
+8. Doplniť UI test odporúčania tagu a exportu viacerých fotografií, potom lokalizáciu a testy.
 9. Implementovať mapu cestovania až po stabilizácii lokalizačných dát.
 
 ## Pravidlá aktualizácie

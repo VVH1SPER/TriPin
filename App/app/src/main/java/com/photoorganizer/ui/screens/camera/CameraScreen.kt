@@ -32,12 +32,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,7 +67,9 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.photoorganizer.location.PlaceSuggestion
 import com.photoorganizer.location.resolveCity
+import com.photoorganizer.location.resolvePlaceSuggestion
 import com.photoorganizer.ui.viewmodel.PhotoOperation
 import com.photoorganizer.ui.viewmodel.PhotoOperationState
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
@@ -100,14 +106,24 @@ fun CameraScreen(
     }
     var photoLocation by remember { mutableStateOf<Location?>(null) }
     var photoCity by remember { mutableStateOf<String?>(null) }
+    var photoPlaceSuggestion by remember { mutableStateOf<PlaceSuggestion?>(null) }
+    var showManualTagDialog by remember { mutableStateOf(false) }
+    var manualTagName by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
 
     fun updatePhotoLocation(location: Location?) {
         photoLocation = location
         photoCity = null
+        photoPlaceSuggestion = null
         if (location != null) {
             coroutineScope.launch {
-                photoCity = resolveCity(context, location.latitude, location.longitude)
+                val city = resolveCity(context, location.latitude, location.longitude)
+                photoCity = city
+                photoPlaceSuggestion = resolvePlaceSuggestion(
+                    context,
+                    location.latitude,
+                    location.longitude
+                )
             }
         }
     }
@@ -269,6 +285,61 @@ fun CameraScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            if (photoLocation != null && photoPlaceSuggestion == null) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("No nearby landmark found", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                "You can add a place tag manually.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                        IconButton(onClick = { showManualTagDialog = true }) {
+                            Icon(Icons.Default.Add, contentDescription = "Add place tag")
+                        }
+                    }
+                }
+            }
+            photoPlaceSuggestion?.let { suggestion ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text("Possible place", style = MaterialTheme.typography.labelLarge)
+                        Text(suggestion.name, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = "Recommendation from device geocoder. Confirm before adding.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        val tag = viewModel.createOrGetTag(suggestion.name)
+                                        if (tag != null) {
+                                            selectedTagIds = selectedTagIds + tag.id
+                                        }
+                                        photoPlaceSuggestion = null
+                                    }
+                                }
+                            ) { Text("Add tag") }
+                            TextButton(onClick = { photoPlaceSuggestion = null }) {
+                                Text("Not this place")
+                            }
+                        }
+                    }
+                }
+            }
             if (photoLocation == null && hasLocationPermission) {
                 TextButton(
                     onClick = {
@@ -343,6 +414,39 @@ fun CameraScreen(
                 }
             }
         }
+    }
+
+    if (showManualTagDialog) {
+        AlertDialog(
+            onDismissRequest = { showManualTagDialog = false },
+            title = { Text("Add place tag") },
+            text = {
+                OutlinedTextField(
+                    value = manualTagName,
+                    onValueChange = { manualTagName = it },
+                    label = { Text("Place name") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = manualTagName.trim().isNotEmpty(),
+                    onClick = {
+                        coroutineScope.launch {
+                            val tag = viewModel.createOrGetTag(manualTagName)
+                            if (tag != null) {
+                                selectedTagIds = selectedTagIds + tag.id
+                            }
+                            manualTagName = ""
+                            showManualTagDialog = false
+                        }
+                    }
+                ) { Text("Add") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showManualTagDialog = false }) { Text("Cancel") }
+            }
+        )
     }
 }
 
