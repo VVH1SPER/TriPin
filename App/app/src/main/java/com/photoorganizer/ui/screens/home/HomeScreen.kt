@@ -92,9 +92,19 @@ fun HomeScreen(
     var isCreateFolderDialogVisible by remember { mutableStateOf(false) }
 
     val currentFolder = currentFolderId?.let { id -> folders.firstOrNull { it.id == id } }
+    val folderById = remember(folders) { folders.associateBy { it.id } }
+    val folderPath = buildList {
+        var folder = currentFolder
+        val visitedIds = mutableSetOf<Long>()
+        while (folder != null && visitedIds.add(folder.id)) {
+            add(folder)
+            folder = folder.parentId?.let(folderById::get)
+        }
+    }.asReversed()
     val visibleFolders = folders.filter { it.parentId == currentFolderId }
     val photosInCurrentFolder = if (currentFolderId == null) {
-        photos
+        val rootFolderIds = visibleFolders.map { it.id }.toSet()
+        photos.filter { it.folderId in rootFolderIds }
     } else {
         photos.filter { it.folderId == currentFolderId }
     }
@@ -189,7 +199,13 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(currentFolder?.name ?: "Folders")
+                    Text(
+                        text = if (folderPath.isEmpty()) {
+                            "Folders"
+                        } else {
+                            "Folders / " + folderPath.joinToString(" / ") { it.name }
+                        }
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (currentFolder != null && !currentFolder.isSystem) {
                             IconButton(onClick = { folderToDelete = currentFolder }) {
@@ -206,63 +222,71 @@ fun HomeScreen(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    visibleFolders.forEach { folder ->
-                        Card(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .combinedClickable(
-                                    onClick = { currentFolderId = folder.id },
-                                    onLongClick = {
-                                        if (!folder.isSystem) folderForMenu = folder
-                                    }
-                                )
-                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
+            }
+        }
+
+        items(visibleFolders) { folder ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .combinedClickable(
+                        onClick = { currentFolderId = folder.id },
+                        onLongClick = {
+                            if (!folder.isSystem) folderForMenu = folder
+                        }
+                    ),
+                shape = RoundedCornerShape(18.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "📁",
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Text(
+                            text = folder.name,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    if (folderForMenu?.id == folder.id) {
+                        DropdownMenu(
+                            expanded = true,
+                            onDismissRequest = { folderForMenu = null }
                         ) {
-                            Box {
-                                Text(
-                                    text = folder.name,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                                )
-                                if (folderForMenu?.id == folder.id) {
-                                    DropdownMenu(
-                                        expanded = true,
-                                        onDismissRequest = { folderForMenu = null }
-                                    ) {
-                                        DropdownMenuItem(
-                                            text = { Text("Rename") },
-                                            onClick = {
-                                                renameFolderName = folder.name
-                                                folderToRename = folder
-                                                folderForMenu = null
-                                            }
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Delete") },
-                                            onClick = {
-                                                folderToDelete = folder
-                                                folderForMenu = null
-                                            }
-                                        )
-                                    }
+                            DropdownMenuItem(
+                                text = { Text("Rename") },
+                                onClick = {
+                                    renameFolderName = folder.name
+                                    folderToRename = folder
+                                    folderForMenu = null
                                 }
-                            }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Delete") },
+                                onClick = {
+                                    folderToDelete = folder
+                                    folderForMenu = null
+                                }
+                            )
                         }
                     }
                 }
             }
         }
 
-        if (photos.isEmpty()) {
+        if (visiblePhotos.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "No photos yet. Take the first shot from the camera screen.",
+                        text = if (photos.isEmpty()) {
+                            "No photos yet. Take the first shot from the camera screen."
+                        } else if (selectedTagIds.isNotEmpty()) {
+                            "No photos match the selected tags in this folder."
+                        } else {
+                            "This folder has no photos yet."
+                        },
                         modifier = Modifier.padding(16.dp)
                     )
                 }
