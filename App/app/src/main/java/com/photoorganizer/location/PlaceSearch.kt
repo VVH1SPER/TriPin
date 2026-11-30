@@ -74,7 +74,9 @@ suspend fun searchPlaces(
                 val properties = feature.optJSONObject("properties") ?: continue
                 val coordinates = feature.optJSONObject("geometry")
                     ?.optJSONArray("coordinates") ?: continue
-                val name = properties.optString("name").trim()
+                val name = properties.optString("name").trim().ifEmpty {
+                    properties.optString("street").trim()
+                }
                 if (name.isEmpty()) continue
                 val displayName = listOfNotNull(
                     properties.optString("name").takeIf { it.isNotBlank() },
