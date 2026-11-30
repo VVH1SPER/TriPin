@@ -107,8 +107,6 @@ fun CameraScreen(
     var photoLocation by remember { mutableStateOf<Location?>(null) }
     var photoCity by remember { mutableStateOf<String?>(null) }
     var photoPlaceSuggestion by remember { mutableStateOf<PlaceSuggestion?>(null) }
-    var showManualTagDialog by remember { mutableStateOf(false) }
-    var manualTagName by remember { mutableStateOf("") }
     val coroutineScope = rememberCoroutineScope()
 
     fun updatePhotoLocation(location: Location?) {
@@ -285,60 +283,20 @@ fun CameraScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (photoLocation != null && photoPlaceSuggestion == null) {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("No nearby landmark found", style = MaterialTheme.typography.labelLarge)
-                            Text(
-                                "You can add a place tag manually.",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        IconButton(onClick = { showManualTagDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "Add place tag")
-                        }
-                    }
-                }
-            }
-            photoPlaceSuggestion?.let { suggestion ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text("Possible place", style = MaterialTheme.typography.labelLarge)
-                        Text(suggestion.name, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = "Recommendation from device geocoder. Confirm before adding.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(
-                                onClick = {
-                                    coroutineScope.launch {
-                                        val tag = viewModel.createOrGetTag(suggestion.name)
-                                        if (tag != null) {
-                                            selectedTagIds = selectedTagIds + tag.id
-                                        }
-                                        photoPlaceSuggestion = null
-                                    }
-                                }
-                            ) { Text("Add tag") }
-                            TextButton(onClick = { photoPlaceSuggestion = null }) {
-                                Text("Not this place")
+            if (photoLocation != null) {
+                PlaceTagRecommendation(
+                    suggestion = photoPlaceSuggestion,
+                    onAddTag = { tagName ->
+                        coroutineScope.launch {
+                            val tag = viewModel.createOrGetTag(tagName)
+                            if (tag != null) {
+                                selectedTagIds = selectedTagIds + tag.id
                             }
+                            photoPlaceSuggestion = null
                         }
-                    }
-                }
+                    },
+                    onDismissSuggestion = { photoPlaceSuggestion = null }
+                )
             }
             if (photoLocation == null && hasLocationPermission) {
                 TextButton(
@@ -416,6 +374,60 @@ fun CameraScreen(
         }
     }
 
+}
+
+@Composable
+fun PlaceTagRecommendation(
+    suggestion: PlaceSuggestion?,
+    onAddTag: (String) -> Unit,
+    onDismissSuggestion: () -> Unit
+) {
+    var showManualTagDialog by remember { mutableStateOf(false) }
+    var manualTagName by remember { mutableStateOf("") }
+
+    if (suggestion == null) {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("No nearby landmark found", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "You can add a place tag manually.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                IconButton(onClick = { showManualTagDialog = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "Add place tag")
+                }
+            }
+        }
+    } else {
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text("Possible place", style = MaterialTheme.typography.labelLarge)
+                Text(suggestion.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Recommendation from device geocoder. Confirm before adding.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onAddTag(suggestion.name) }) { Text("Add tag") }
+                    TextButton(onClick = onDismissSuggestion) { Text("Not this place") }
+                }
+            }
+        }
+    }
+
     if (showManualTagDialog) {
         AlertDialog(
             onDismissRequest = { showManualTagDialog = false },
@@ -432,14 +444,9 @@ fun CameraScreen(
                 TextButton(
                     enabled = manualTagName.trim().isNotEmpty(),
                     onClick = {
-                        coroutineScope.launch {
-                            val tag = viewModel.createOrGetTag(manualTagName)
-                            if (tag != null) {
-                                selectedTagIds = selectedTagIds + tag.id
-                            }
-                            manualTagName = ""
-                            showManualTagDialog = false
-                        }
+                        onAddTag(manualTagName)
+                        manualTagName = ""
+                        showManualTagDialog = false
                     }
                 ) { Text("Add") }
             },

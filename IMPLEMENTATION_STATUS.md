@@ -66,7 +66,7 @@ Uloženie a odstránenie fotografie teraz vystavujú stav `Loading/Success/Error
 5. Pridať manuálnu lokáciu a stav `Lokácia neuvedená`.
 6. Nahradiť heuristiku Android `Geocoder` skutočným POI providerom a pridať perzistentný `Place` model.
 7. Pridať opakované spracovanie lokácie po obnovení siete.
-8. Doplniť UI test odporúčania tagu a exportu viacerých fotografií, potom lokalizáciu a testy.
+8. Spustiť nový UI test odporúčania tagu a UI test exportu viacerých fotografií na Android emulátore, potom lokalizáciu a testy.
 9. Implementovať mapu cestovania až po stabilizácii lokalizačných dát.
 
 ## Pravidlá aktualizácie
