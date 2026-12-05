@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,13 +16,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.photoorganizer.R
+import com.photoorganizer.model.FolderEntity
 import com.photoorganizer.model.PhotoEntity
 import com.photoorganizer.ui.viewmodel.PhotoViewModel
 import java.io.File
@@ -55,7 +56,19 @@ fun HomeScreen(
     val context = LocalContext.current
     val folders by viewModel.folders.collectAsState()
     val photos by viewModel.photos.collectAsState()
+    var selectedFolderId by remember { mutableStateOf<Long?>(null) }
     var folderName by remember { mutableStateOf("") }
+    var renameFolder by remember { mutableStateOf<FolderEntity?>(null) }
+    var renameValue by remember { mutableStateOf("") }
+    var deleteFolder by remember { mutableStateOf<FolderEntity?>(null) }
+
+    val currentFolder = folders.firstOrNull { it.id == selectedFolderId }
+    val visibleFolders = folders.filter { it.parentId == selectedFolderId }
+    val visiblePhotos = if (selectedFolderId == null) {
+        photos
+    } else {
+        photos.filter { it.folderId == selectedFolderId }
+    }
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -81,13 +94,10 @@ fun HomeScreen(
                         modifier = Modifier.size(56.dp),
                         contentScale = ContentScale.Fit
                     )
-                    Text(
-                        text = "TriPin",
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                    Text("TriPin", style = MaterialTheme.typography.headlineMedium)
                 }
                 Text(
-                    text = "Organize photos with folders, tags, and quick capture.",
+                    text = currentFolder?.let { "Folder: ${it.name}" } ?: "All photos",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -104,17 +114,26 @@ fun HomeScreen(
                     }
                 }
 
+                if (selectedFolderId != null) {
+                    TextButton(onClick = {
+                        selectedFolderId = currentFolder?.parentId
+                    }) {
+                        Text("Back to parent folder")
+                    }
+                }
+
                 OutlinedTextField(
                     value = folderName,
                     onValueChange = { folderName = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("New folder") }
+                    placeholder = {
+                        Text(if (selectedFolderId == null) "New root folder" else "New subfolder")
+                    }
                 )
-
                 Button(
                     onClick = {
                         if (folderName.isNotBlank()) {
-                            viewModel.createFolder(folderName)
+                            viewModel.createFolder(folderName, selectedFolderId)
                             folderName = ""
                         }
                     },
@@ -127,46 +146,110 @@ fun HomeScreen(
 
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Folders")
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    folders.filter { it.parentId == null }.forEach { folder ->
-                        Card(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
-                        ) {
-                            Text(
-                                text = folder.name,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                            )
-                        }
-                    }
+                Text(if (selectedFolderId == null) "Root folders" else "Subfolders")
+                if (visibleFolders.isEmpty()) {
+                    Text(
+                        text = "No folders here.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                visibleFolders.forEach { folder ->
+                    FolderCard(
+                        folder = folder,
+                        onOpen = { selectedFolderId = folder.id },
+                        onRename = {
+                            renameFolder = folder
+                            renameValue = folder.name
+                        },
+                        onDelete = { deleteFolder = folder }
+                    )
                 }
             }
         }
 
-        if (photos.isEmpty()) {
+        if (visiblePhotos.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                Card(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "No photos yet. Take the first shot from the camera screen.",
+                        text = "No photos in this folder.",
                         modifier = Modifier.padding(16.dp)
                     )
                 }
             }
         }
 
-        items(photos) { photo ->
+        items(visiblePhotos) { photo ->
             PhotoGridItem(
                 photo = photo,
                 context = context,
                 onClick = { onOpenPhoto(photo.id) }
             )
+        }
+    }
+
+    renameFolder?.let { folder ->
+        AlertDialog(
+            onDismissRequest = { renameFolder = null },
+            title = { Text("Rename folder") },
+            text = {
+                OutlinedTextField(
+                    value = renameValue,
+                    onValueChange = { renameValue = it },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.renameFolder(folder.id, renameValue)
+                    renameFolder = null
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameFolder = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    deleteFolder?.let { folder ->
+        AlertDialog(
+            onDismissRequest = { deleteFolder = null },
+            title = { Text("Delete folder?") },
+            text = { Text("The folder, its subfolders, photos, and local files will be deleted.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    selectedFolderId = folder.parentId
+                    viewModel.deleteFolder(folder.id)
+                    deleteFolder = null
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteFolder = null }) { Text("Cancel") }
+            }
+        )
+    }
+}
+
+@Composable
+private fun FolderCard(
+    folder: FolderEntity,
+    onOpen: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(folder.name, style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onOpen) { Text("Open") }
+                if (!folder.isSystem) {
+                    TextButton(onClick = onRename) { Text("Rename") }
+                    TextButton(onClick = onDelete) { Text("Delete") }
+                }
+            }
         }
     }
 }
