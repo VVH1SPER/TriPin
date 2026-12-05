@@ -27,6 +27,15 @@ TriPin/
 └── project_prompt.md                     # Pôvodné zadanie projektu
 ```
 
+## Aktuálna zodpovednosť dátovej vrstvy
+
+`PhotoRepository` koordinuje Room transakcie a interné súbory fotografií.
+Používa dočasné súbory pri ukladaní, čistí neúspešné operácie a pri mazaní
+spracúva aj súvisiace súbory v stromoch priečinkov.
+
+`HomeScreen` zobrazuje aktuálnu úroveň stromu priečinkov a spracúva vytvorenie
+podpriečinka, premenovanie a potvrdené odstránenie používateľských priečinkov.
+
 ## Android modul `App/app`
 
 ```text

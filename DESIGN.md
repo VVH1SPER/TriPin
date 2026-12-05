@@ -1,5 +1,15 @@
 # TriPin — Dizajnový dokument
 
+## Aktuálna implementácia konzistencie dát
+
+- Pri ukladaní fotografie sa vytvorí dočasný súbor a až potom finálny súbor.
+- Metadáta fotografie a väzby na značky sa zapíšu v jednej Room transakcii.
+- Pri zlyhaní sa rozpracované súbory odstránia.
+- Odstránenie fotografie odstráni súbor aj databázové väzby.
+- Odstránenie priečinka v dátovej vrstve prechádza celý strom podpriečinkov.
+- Domovská obrazovka zobrazuje priečinky podľa aktuálnej úrovne, umožňuje vstup do podpriečinka a návrat k nadradenému priečinku.
+- V používateľských priečinkoch sú dostupné akcie premenovania a odstránenia s potvrdením; systémový priečinok je chránený.
+
 ## 1. Účel a princípy návrhu
 
 Tento dokument opisuje navrhovanú štruktúru, používateľské toky, informačnú architektúru a technický návrh aplikácie TriPin. Návrh nadväzuje na požiadavky v [SPEC.md](./SPEC.md) a na produktový backlog.

@@ -1,5 +1,12 @@
 # TriPin — Špecifikácia požiadaviek
 
+## Aktuálne implementované pravidlá perzistencie
+
+- Dočasný záber sa po opakovanom fotografovaní alebo úspešnom uložení odstráni z cache.
+- Zápis fotografie a väzieb na značky je transakčný.
+- Odstránenie fotografie odstráni jej súbor aj súvisiace lokálne záznamy.
+- Odstránenie priečinka spracúva vnorené priečinky a ich fotografické súbory.
+
 ## 1. Problém
 
 Používatelia, ktorí často fotografujú, časom vytvoria veľkú zbierku snímok, v ktorej sa konkrétne fotografie ťažko hľadajú. Bežná galéria zvyčajne ponúka iba základné triedenie podľa času a neumožňuje pohodlne vytvárať vlastnú hierarchiu priečinkov, nezávislé značky ani vyhľadávať pomocou viacerých značiek.

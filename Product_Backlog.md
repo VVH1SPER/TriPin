@@ -2,6 +2,14 @@
 
 Štruktúra backlogu: **Initiative → Epics → User Stories → Tasks**. Initiative opisuje merateľný spoločný cieľ, Epics väčšie oblasti funkcionality, User Stories potreby používateľa a Tasks konkrétnu prácu potrebnú na ich dodanie.
 
+## Aktuálny stav stabilizácie
+
+Dokončené v dátovej vrstve: čistenie dočasných záberov, transakčný zápis
+fotografie s väzbami na značky, mazanie súboru pri odstránení fotografie a
+rekurzívne spracovanie súborov pri odstránení stromu priečinkov. UI potvrdenie
+odstránenia fotografie je tiež doplnené. Folder UI, vyhľadávanie, export a
+geolokácia zostávajú v ďalších backlog položkách.
+
 ## INITIATIVE — TRI-I1: Umožniť používateľom rýchlo organizovať a znovu nájsť svoje fotografie
 
 **Opis:** Vytvoriť Android aplikáciu TriPin, v ktorej si používatelia môžu ukladať fotografie, organizovať ich pomocou priečinkov a značiek, vyhľadávať snímky a prezerať fotografie súvisiace s výletmi a miestami.
@@ -88,6 +96,8 @@ Ako používateľ chcem povoliť ukladanie mesta, v ktorom bola fotografia vytvo
 ---
 
 ## EPIC TRI-E2: Priečinky a organizácia fotografií
+
+**Stav implementácie:** Domovská obrazovka podporuje prezeranie koreňových a vnorených priečinkov, vytváranie podpriečinkov, premenovanie a potvrdené odstránenie používateľských priečinkov. Presun fotografií medzi priečinkami zostáva otvorený.
 
 **Cieľ:** Používateľ môže organizovať fotografie pomocou bežných aj vnorených priečinkov.
 
