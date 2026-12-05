@@ -1,0 +1,15 @@
+# Gradle and Android build output
+.gradle/
+**/.gradle/
+build/
+**/build/
+
+# Local Android/IDE files
+local.properties
+.idea/
+*.iml
+
+# Generated machine-local files
+captures/
+.externalNativeBuild/
+.cxx/

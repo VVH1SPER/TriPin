@@ -18,3 +18,9 @@ Mobilná aplikácia na organizovanie fotografií.
 Android aplikácia sa nachádza v priečinku [App](App/). Úplná štruktúra
 zdrojového kódu a zodpovednosti jednotlivých súborov sú popísané v
 [CODE_STRUCTURE.md](CODE_STRUCTURE.md).
+
+## Repository hygiene
+
+Gradle caches, Android build output, generated sources, APKs and IDE-local
+files are excluded by [.gitignore](.gitignore). They are created locally by
+the Android build and should not be committed.
