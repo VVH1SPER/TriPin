@@ -114,7 +114,9 @@ app/
   `App/app/src/main/res/drawable-nodpi/tripin_logo.png`. Zobrazovaný názov
   aplikácie je v `strings.xml`.
 - **Gradle:** `App/settings.gradle.kts` určuje názov projektu a moduly;
-  `App/build.gradle.kts` nastavuje verzie Gradle pluginov;
+  `App/build.gradle.kts` nastavuje verzie Gradle pluginov. Android Gradle
+  Plugin je aktualizovaný na verziu `8.7.3`, aby sa odstránili deprecated
+  dependency warnings z Gradle problems reportu.
   `App/app/build.gradle.kts` nastavuje Android aplikáciu a závislosti.
 
 ## Pravidlo aktualizácie

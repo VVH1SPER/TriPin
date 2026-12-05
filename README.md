@@ -16,6 +16,9 @@ Gradle caches, Android build output, generated sources, APKs and IDE-local
 files are excluded by [.gitignore](.gitignore). They are created locally by
 the Android build and should not be committed.
 
+The Android Gradle Plugin version is kept at `8.7.3` to remain compatible with
+the Gradle 8.9 wrapper and avoid the deprecated dependency notation warnings.
+
 Mobilná aplikácia na organizovanie fotografií.
 
 ![TriPin logo](logo.png)
