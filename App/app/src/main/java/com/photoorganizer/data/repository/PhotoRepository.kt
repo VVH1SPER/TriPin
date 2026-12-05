@@ -1,18 +1,19 @@
 package com.photoorganizer.data.repository
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.room.withTransaction
 import com.photoorganizer.data.database.PhotoOrganizerDatabase
 import com.photoorganizer.model.FolderEntity
 import com.photoorganizer.model.PhotoEntity
 import com.photoorganizer.model.PhotoTagCrossRef
 import com.photoorganizer.model.TagEntity
-import android.graphics.BitmapFactory
-import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
-class PhotoRepository private constructor(
+class PhotoRepository internal constructor(
     private val context: Context,
     private val database: PhotoOrganizerDatabase
 ) {
@@ -63,36 +64,62 @@ class PhotoRepository private constructor(
         val folder = folderDao.getFolderById(folderId) ?: return
         if (folder.isSystem) return
 
-        val folders = folderDao.getFolderTree(folderId)
-        val folderIds = folders.map { it.id }
-        val photos = photoDao.getPhotosByFolders(folderIds)
-
-        database.withTransaction {
-            if (photos.isNotEmpty()) {
-                photoDao.deletePhotosByIds(photos.map { it.id })
+        val foldersToDelete = collectFolderTree(folder)
+        for (currentFolder in foldersToDelete.asReversed()) {
+            val photos = photoDao.getPhotosByFolderOnce(currentFolder.id)
+            for (photo in photos) {
+                deletePhoto(photo.id)
             }
-            folderDao.deleteFolders(folderIds)
+            folderDao.deleteFolder(currentFolder.id)
         }
-
-        photos.forEach { getPhotoFile(it).delete() }
     }
 
-    suspend fun createTag(name: String): TagEntity? {
+    private suspend fun collectFolderTree(folder: FolderEntity): List<FolderEntity> {
+        val descendants = folderDao.getChildFoldersOnce(folder.id)
+        return listOf(folder) + descendants.flatMap { collectFolderTree(it) }
+    }
+
+    suspend fun createTag(name: String, isLocation: Boolean = false): TagEntity? {
         val normalized = name.trim()
         if (normalized.isEmpty()) return null
+        val normalizedName = normalized.lowercase()
+        if (tagDao.existsWithNormalizedName(normalizedName, isLocation)) return null
 
         val tag = TagEntity(
             name = normalized,
-            normalizedName = normalized.lowercase()
+            normalizedName = normalizedName,
+            isLocation = isLocation
         )
         val id = tagDao.insertTag(tag)
         return tagDao.getTagById(id)
     }
 
+    suspend fun createOrGetTag(name: String, isLocation: Boolean = false): TagEntity? {
+        val normalized = name.trim()
+        if (normalized.isEmpty()) return null
+
+        val normalizedName = normalized.lowercase()
+        return tagDao.getTagByNormalizedName(normalizedName, isLocation)
+            ?: runCatching {
+                val id = tagDao.insertTag(
+                    TagEntity(
+                        name = normalized,
+                        normalizedName = normalizedName,
+                        isLocation = isLocation
+                    )
+                )
+                tagDao.getTagById(id)
+            }.getOrNull()
+    }
+
     suspend fun renameTag(tagId: Long, newName: String) {
         val normalized = newName.trim()
-        if (normalized.isNotEmpty()) {
-            tagDao.renameTag(tagId, normalized, normalized.lowercase())
+        val normalizedName = normalized.lowercase()
+        val existingTag = tagDao.getTagById(tagId)
+        if (normalized.isNotEmpty() && existingTag != null &&
+            !tagDao.existsWithNormalizedName(normalizedName, existingTag.isLocation, tagId)
+        ) {
+            tagDao.renameTag(tagId, normalized, normalizedName)
         }
     }
 
@@ -110,11 +137,31 @@ class PhotoRepository private constructor(
         longitude: Double? = null
     ): PhotoEntity? {
         val sourceFile = File(sourcePath)
-        if (!sourceFile.exists()) return null
+        if (!sourceFile.exists() || !sourceFile.isFile) return null
+
+        val validFolderId = if (folderId <= 0L) {
+            ensureSystemFolder().id
+        } else {
+            folderId
+        }
 
         val targetDir = File(context.filesDir, "photos").apply { mkdirs() }
         val targetFile = File(targetDir, "${UUID.randomUUID()}.jpg")
         val temporaryTarget = File(targetDir, ".${targetFile.name}.pending")
+
+        val photo = PhotoEntity(
+            id = UUID.randomUUID().toString(),
+            fileName = targetFile.name,
+            folderId = validFolderId,
+            createdAt = createdAt,
+            savedAt = System.currentTimeMillis(),
+            sizeBytes = targetFile.length(),
+            width = 0,
+            height = 0,
+            mimeType = "image/jpeg",
+            latitude = latitude,
+            longitude = longitude
+        )
 
         try {
             sourceFile.copyTo(temporaryTarget, overwrite = false)
@@ -124,30 +171,19 @@ class PhotoRepository private constructor(
 
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(targetFile.absolutePath, bounds)
-
-            val photo = PhotoEntity(
-                id = UUID.randomUUID().toString(),
-                fileName = targetFile.name,
-                folderId = folderId,
-                createdAt = createdAt,
-                savedAt = System.currentTimeMillis(),
+            val finalizedPhoto = photo.copy(
                 sizeBytes = targetFile.length(),
                 width = bounds.outWidth.coerceAtLeast(0),
-                height = bounds.outHeight.coerceAtLeast(0),
-                mimeType = "image/jpeg",
-                latitude = latitude,
-                longitude = longitude
+                height = bounds.outHeight.coerceAtLeast(0)
             )
-
             database.withTransaction {
-                photoDao.insertPhoto(photo)
+                photoDao.insertPhoto(finalizedPhoto)
                 if (tagIds.isNotEmpty()) {
-                    photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+                    photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(finalizedPhoto.id, it) })
                 }
             }
-
             discardPendingPhoto(sourcePath)
-            return photo
+            return finalizedPhoto
         } catch (exception: Exception) {
             temporaryTarget.delete()
             targetFile.delete()
@@ -163,6 +199,15 @@ class PhotoRepository private constructor(
         return tagDao.getTagsByIds(relations.map { it.tagId })
     }
 
+    suspend fun getPhotoIdsForTags(tagIds: List<Long>, matchAll: Boolean): List<String> {
+        if (tagIds.isEmpty()) return emptyList()
+        return if (matchAll) {
+            photoDao.getPhotoIdsWithAllTags(tagIds, tagIds.size)
+        } else {
+            photoDao.getPhotoIdsWithAnyTag(tagIds)
+        }
+    }
+
     suspend fun setPhotoTags(photoId: String, tagIds: List<Long>) {
         photoDao.clearPhotoTags(photoId)
         if (tagIds.isEmpty()) return
@@ -175,21 +220,44 @@ class PhotoRepository private constructor(
 
     suspend fun deletePhoto(photoId: String) {
         val photo = photoDao.getPhotoById(photoId) ?: return
-        photoDao.clearPhotoTags(photoId)
-        photoDao.deletePhotoById(photoId)
-        getPhotoFile(photo).delete()
-    }
+        val photoFile = getPhotoFile(photo)
+        val stagedFile = File(photoFile.parentFile, ".delete-${photo.id}-${UUID.randomUUID()}.tmp")
 
-    fun discardPendingPhoto(sourcePath: String) {
-        val sourceFile = File(sourcePath)
-        if (sourceFile.absolutePath.startsWith(File(context.cacheDir, "camera").absolutePath)) {
-            sourceFile.delete()
+        if (photoFile.exists() && !photoFile.renameTo(stagedFile)) {
+            throw IOException("Unable to stage photo file for deletion: ${photoFile.name}")
+        }
+
+        try {
+            database.withTransaction {
+                photoDao.clearPhotoTags(photoId)
+                photoDao.deletePhotoById(photoId)
+            }
+        } catch (exception: Exception) {
+            if (stagedFile.exists() && !stagedFile.renameTo(photoFile)) {
+                throw IOException(
+                    "Database deletion failed and the photo file could not be restored: ${photoFile.name}",
+                    exception
+                )
+            }
+            throw exception
+        }
+
+        if (stagedFile.exists() && !stagedFile.delete()) {
+            throw IOException("Photo database record was deleted, but the file could not be removed: ${photoFile.name}")
         }
     }
 
     suspend fun getFolderById(folderId: Long): FolderEntity? = folderDao.getFolderById(folderId)
 
     fun getPhotoFile(photo: PhotoEntity): File = File(context.filesDir, "photos/${photo.fileName}")
+
+    fun discardPendingPhoto(sourcePath: String) {
+        val sourceFile = File(sourcePath)
+        val cameraDir = File(context.cacheDir, "camera").absolutePath
+        if (sourceFile.absolutePath.startsWith(cameraDir)) {
+            sourceFile.delete()
+        }
+    }
 
     companion object {
         @Volatile

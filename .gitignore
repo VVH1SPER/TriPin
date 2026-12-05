@@ -1,15 +1,11 @@
-# Gradle and Android build output
-.gradle/
 **/.gradle/
-build/
 **/build/
-
-# Local Android/IDE files
-local.properties
 .idea/
+.kotlin/
+local.properties
+.vscode/settings.json
 *.iml
-
-# Generated machine-local files
 captures/
 .externalNativeBuild/
 .cxx/
+App/Photo_Organizer_Technical_Specification.txt

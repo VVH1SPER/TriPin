@@ -1,8 +1,9 @@
 # TriPin — štruktúra kódu
 
 Tento dokument opisuje aktuálnu štruktúru zdrojového kódu Android aplikácie
-TriPin a účel jej hlavných súborov. Build výstupy a IDE cache (`build/`,
-`.gradle/`, `.idea/`, `.kotlin/`) nie sú súčasťou zdrojovej štruktúry.
+TriPin a účel jej hlavných súborov. Build výstupy, IDE cache a lokálne
+nastavenia (`build/`, `.gradle/`, `.idea/`, `.kotlin/`, `local.properties`)
+nie sú súčasťou zdrojovej štruktúry.
 
 ## Koreň projektu
 
@@ -17,6 +18,11 @@ TriPin/
 │   ├── settings.gradle.kts               # Názov projektu a zahrnuté moduly
 │   ├── README.md                         # Pokyny k Android aplikácii
 │   └── Photo_Organizer_Technical_Specification.txt
+├── gradle/                               # Wrapper konfigurácia v koreňovom projekte
+├── build.gradle.kts                      # Koreňová Gradle konfigurácia
+├── gradle.properties                     # Koreňové nastavenia Gradle
+├── gradlew, gradlew.bat                  # Koreňový Gradle wrapper
+├── settings.gradle.kts                   # Koreňový Gradle projekt
 ├── logo.png                              # Originálny zdroj loga
 ├── CODE_STRUCTURE.md                     # Tento dokument
 ├── README.md                             # Stručný prehľad projektu
@@ -24,7 +30,8 @@ TriPin/
 ├── SPEC.md                               # Funkčná špecifikácia
 ├── Product_Backlog.md                    # Produktový backlog
 ├── project.md                            # Produktový prehľad a MVP
-└── project_prompt.md                     # Pôvodné zadanie projektu
+├── project_prompt.md                     # Pôvodné zadanie projektu
+└── IMPLEMENTATION_STATUS.md              # Aktuálny stav implementácie a známe problémy
 ```
 
 ## Aktuálna zodpovednosť dátovej vrstvy
@@ -49,6 +56,9 @@ app/
     │   ├── model/
     │   │   └── PhotoModels.kt            # Room entity a modely fotografií,
     │   │                                 # priečinkov a tagov
+    │   ├── location/
+    │   │   ├── LocationResolver.kt       # Reverse geocoding GPS polohy
+    │   │   └── PlaceSearch.kt            # Vyhľadávanie miest cez Photon
     │   ├── data/
     │   │   ├── database/
     │   │   │   ├── PhotoOrganizerDatabase.kt # Room databáza a singleton
@@ -67,9 +77,11 @@ app/
     │       │   └── tags/TagsScreen.kt    # Zoznam a správa tagov
     │       ├── theme/
     │       │   ├── Theme.kt              # Compose Material theme
-    │       │   └── Typography.kt          # Typografia
-    │       └── viewmodel/
-    │           └── PhotoViewModel.kt     # Stav UI a operácie cez repository
+    │       │   └── Typography.kt         # Typografia
+    │       ├── viewmodel/
+    │       │   └── PhotoViewModel.kt     # Stav UI a operácie cez repository
+    │       └── share/
+    │           └── PhotoShare.kt         # Bezpečné zdieľanie jednej alebo viacerých fotografií
     └── res/
         ├── drawable/
         │   ├── ic_launcher_background.xml # Pôvodné pozadie adaptívnej ikony
@@ -94,6 +106,8 @@ app/
   `PhotoViewModel`; ViewModel spúšťa databázové operácie v coroutine scope.
 - **Dáta:** `PhotoRepository` koordinuje DAO vrstvy a ukladanie obrazových
   súborov do interného úložiska aplikácie.
+- **Zdieľanie:** `PhotoShare` vytvára `FileProvider` URI iba pre existujúce súbory
+  v internom úložisku a používa Android Sharesheet pre jednu alebo viac fotografií.
 - **Perzistencia:** `PhotoOrganizerDatabase` poskytuje Room databázu; entity
   a DAO definujú tabuľky a operácie pre priečinky, fotografie, tagy a ich väzby.
 - **Branding:** zdroj loga je v `TriPin/logo.png`; Android resource kópia je

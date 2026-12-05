@@ -16,6 +16,9 @@ interface PhotoDao {
     @Query("SELECT * FROM photos WHERE folderId = :folderId ORDER BY createdAt DESC")
     fun getPhotosByFolder(folderId: Long): Flow<List<PhotoEntity>>
 
+    @Query("SELECT * FROM photos WHERE folderId = :folderId")
+    suspend fun getPhotosByFolderOnce(folderId: Long): List<PhotoEntity>
+
     @Query("SELECT * FROM photos WHERE folderId IN (:folderIds)")
     suspend fun getPhotosByFolders(folderIds: List<Long>): List<PhotoEntity>
 
@@ -33,6 +36,12 @@ interface PhotoDao {
 
     @Query("SELECT * FROM photo_tags WHERE photoId = :photoId")
     suspend fun getPhotoTagRelations(photoId: String): List<PhotoTagCrossRef>
+
+    @Query("SELECT photoId FROM photo_tags WHERE tagId IN (:tagIds) GROUP BY photoId")
+    suspend fun getPhotoIdsWithAnyTag(tagIds: List<Long>): List<String>
+
+    @Query("SELECT photoId FROM photo_tags WHERE tagId IN (:tagIds) GROUP BY photoId HAVING COUNT(DISTINCT tagId) = :tagCount")
+    suspend fun getPhotoIdsWithAllTags(tagIds: List<Long>, tagCount: Int): List<String>
 
     @Query("UPDATE photos SET folderId = :folderId WHERE id = :photoId")
     suspend fun movePhotoToFolder(photoId: String, folderId: Long)

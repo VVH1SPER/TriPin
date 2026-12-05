@@ -20,7 +20,7 @@ geolokácia zostávajú v ďalších backlog položkách.
 
 **Hodnota:** Používateľ si fotografie priebežne usporiada a neskôr ich nájde bez zdĺhavého prehľadávania celej galérie.
 
-**Cieľový výsledok:** Lokálna organizácia fotografií funguje bez používateľského účtu a cloudovej synchronizácie. Geolokácia sa používa iba so súhlasom používateľa; v prvej verzii stačí ukladať mesto. Funkcie výletov a mapy sa budú rozvíjať ako budúce možnosti.
+**Cieľový výsledok:** Lokálna organizácia fotografií funguje bez používateľského účtu a cloudovej synchronizácie. Geolokácia sa používa iba so súhlasom používateľa; fotografia si uchová dostupné súradnice a mesto alebo miesto sa dopĺňa asynchrónne a po potvrdení. Mapa cestovania je rozšírenie MVP s odkladateľnými sieťovými časťami.
 
 **Poznámka:** Cieľ 80 % a limit 60 sekúnd sú navrhované východiskové hodnoty na overenie v MVP; po prvom používateľskom teste sa môžu upraviť podľa výsledkov.
 
@@ -78,20 +78,22 @@ Ako používateľ chcem pri ukladaní fotografie vybrať existujúce značky ale
 - Umožniť vytvorenie novej značky počas ukladania.
 - Uložiť väzby medzi fotografiou a vybranými značkami.
 
-#### TRI-4 — Uložiť miesto fotografovania so súhlasom používateľa
+#### TRI-4 — Uložiť súradnice fotografovania so súhlasom používateľa
 
-Ako používateľ chcem povoliť ukladanie mesta, v ktorom bola fotografia vytvorená, aby som neskôr mohol snímky vyhľadávať podľa miesta.
+Ako používateľ chcem povoliť uloženie súradníc, na ktorých fotografia vznikla, aby som neskôr mohol snímky zaradiť do mapy.
 
 **Kritériá akceptácie:**
 - Aplikácia požiada používateľa o povolenie prístupu k polohe.
-- Ak používateľ súhlasí a poloha je dostupná, mesto sa uloží k fotografii.
+- Ak používateľ súhlasí a poloha je dostupná, súradnice sa uložia k fotografii.
 - Ak používateľ nesúhlasí alebo poloha nie je dostupná, fotografia sa napriek tomu uloží.
+- Uloženie nesmie čakať na sieť ani na určenie mesta.
 - Aplikácia nevyžaduje nepretržité sledovanie polohy na pozadí.
 
 **Tasks:**
 - Implementovať vyžiadanie oprávnenia na polohu pri použití funkcie.
-- Získať aktuálnu polohu a previesť súradnice na názov mesta.
-- Uložiť mesto k fotografii a ošetriť odmietnuté oprávnenie alebo nedostupnú polohu.
+- Získať aktuálnu polohu a uložiť súradnice pri ukladaní fotografie.
+- Oddeliť neskoršie reverse geocoding od základného uloženia fotografie.
+- Ošetriť odmietnuté oprávnenie alebo nedostupnú polohu.
 
 ---
 
@@ -347,25 +349,58 @@ Ako používateľ chcem vidieť na mape miesta, kde vznikli fotografie z výletu
 
 ---
 
-## EPIC TRI-E7: Návrhy značiek podľa miesta
+## EPIC TRI-E7: Geolokácia, miesta a mapa fotografií
 
-**Cieľ:** Zjednodušiť označovanie fotografií návrhmi, ktoré vychádzajú z uloženého mesta alebo miesta.
+**Cieľ:** Uložiť polohu fotografie bez blokovania fotografovania a umožniť používateľovi potvrdiť mesto alebo blízke geografické miesto pre neskoršie zobrazenie mapy.
 
 ### User Stories
 
-#### TRI-20 — Získať návrh značky podľa miesta
+#### TRI-20 — Uložiť súradnice fotografie bez závislosti od siete
 
-Ako používateľ chcem dostávať návrhy značiek na základe miesta fotografovania, aby som mohol fotografie rýchlejšie organizovať.
+Ako používateľ chcem, aby sa k fotografii uložila dostupná poloha, aby som ju mohol neskôr zobraziť na mape.
 
 **Kritériá akceptácie:**
-- Návrhy sa zobrazia iba vtedy, keď sú dostupné údaje o mieste.
-- Používateľ sám rozhodne, či navrhnutú značku pridá.
-- Návrhy nenahrádzajú ani neodstraňujú existujúce značky.
+- Súradnice sa uložia, ak je dostupné oprávnenie a poloha.
+- Uloženie fotografie funguje aj bez siete, bez dostupnej polohy alebo po odmietnutí oprávnenia.
+- Odmietnutie polohy neblokuje fotografovanie ani uloženie fotografie.
+- Fotografia bez lokácie má explicitný stav `Lokácia neuvedená`.
 
 **Tasks:**
-- Zistiť dostupné miesta v okolí na základe polohy fotografie.
-- Vytvoriť návrhy značiek odvodené od dostupných názvov miest alebo bodov záujmu.
-- Zobraziť návrhy ako voliteľné a umožniť ich pridať bez zmeny existujúcich značiek.
+- Pridať získanie polohy pri fotografovaní a odovzdať súradnice do procesu uloženia.
+- Pridať stav lokácie a manuálne zadanie mesta alebo označenie bez lokácie.
+- Otestovať uloženie pri odmietnutí oprávnenia, bez siete a bez dostupnej polohy.
+
+#### TRI-21 — Potvrdiť mesto alebo blízke miesto
+
+Ako používateľ chcem dostať návrhy mesta a blízkych miest, aby som mohol fotografiu zaradiť do správnej lokality.
+
+**Kritériá akceptácie:**
+- Návrhy sa zobrazia iba pri dostupných súradniciach a výsledku geokódovania.
+- Každý návrh obsahuje názov a vzdialenosť.
+- Návrh sa nepriradí bez potvrdenia používateľom.
+- Používateľ môže vybrať `Iné miesto` alebo `Preskočiť`.
+- Vybrané miesto sa v aktuálnej verzii uloží ako lokačná značka s `isLocation = true`, oddelená od bežných značiek; samostatný `Place` model je budúce rozšírenie.
+
+**Tasks:**
+- Zaviesť `GeocodingProvider` ako vymeniteľné rozhranie.
+- Zobraziť návrhy ako voliteľné chips alebo výberový panel v procese ukladania.
+- Uložiť potvrdené mesto/krajinu/miesto bez zmeny používateľských značiek.
+
+#### TRI-22 — Spracovať lokalitu po obnovení siete
+
+Ako používateľ chcem, aby sa neúplná lokalita doplnila neskôr, aby som nemusel pri fotografovaní čakať na sieť.
+
+**Kritériá akceptácie:**
+- Fotografiu možno uložiť s GPS alebo bez GPS pred dokončením geokódovania.
+- Neúspešné alebo odložené geokódovanie vytvorí iba jednu čakajúcu prácu pre fotografiu.
+- Po obnovení siete sa práca môže zopakovať bez blokovania UI.
+- Úspešné spracovanie aktualizuje iba lokalizačné údaje a nevytvára duplicitné väzby.
+- Po opakovanom zlyhaní zostane fotografia dostupná a používateľ ju môže upraviť ručne.
+
+**Tasks:**
+- Navrhnúť tabuľku `LocationResolutionJob` a stavový automat.
+- Pridať opakovanie cez WorkManager alebo ekvivalent.
+- Pridať testy idempotencie, zlyhania siete a ručnej opravy.
 
 ---
 
@@ -374,6 +409,7 @@ Ako používateľ chcem dostávať návrhy značiek na základe miesta fotografo
 - Export je súčasťou MVP a vytvára kópie vybraných fotografií; originály zostávajú v aplikácii TriPin.
 - Pri odstránení priečinka sa odstránia aj fotografie a vnorené priečinky, ktoré obsahuje.
 - Vyhľadávanie podľa viacerých značiek podporuje režimy AND aj OR, medzi ktorými si používateľ vyberá.
-- Geolokácia je voliteľná. Ak používateľ udelí súhlas a miesto je dostupné, k fotografii sa uloží mesto.
+- Geolokácia je voliteľná. Ak používateľ udelí súhlas a miesto je dostupné, k fotografii sa uložia súradnice; mesto a geografické miesto sa dopĺňajú asynchrónne a potvrdené miesto sa neukladá ako bežná značka.
+- Cieľová hierarchia mapy je `Krajina → Mesto → Miesto → Fotografie`; ak sieť alebo geokódovanie nie sú dostupné, fotografia zostáva použiteľná so súradnicami alebo v stave bez lokácie.
 - Cloudová synchronizácia, používateľské účty, automatické rozpoznávanie obsahu fotografií a sledovanie GPS na pozadí nie sú súčasťou aktuálneho rozsahu.
 - Priority a odhady nie sú doplnené, pretože nebola určená tímová metodika ich stanovenia.

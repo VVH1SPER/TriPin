@@ -11,7 +11,7 @@
 
 Používatelia, ktorí často fotografujú, časom vytvoria veľkú zbierku snímok, v ktorej sa konkrétne fotografie ťažko hľadajú. Bežná galéria zvyčajne ponúka iba základné triedenie podľa času a neumožňuje pohodlne vytvárať vlastnú hierarchiu priečinkov, nezávislé značky ani vyhľadávať pomocou viacerých značiek.
 
-TriPin rieši tento problém tým, že používateľovi umožní fotografiu vytvoriť a hneď ju zaradiť do priečinka, označiť značkami a prípadne uložiť mesto, v ktorom vznikla. Fotografie bude možné neskôr prehliadať, triediť a vyhľadávať. V budúcnosti bude možné vytvárať z fotografií zhrnutia výletov a zobrazovať ich miesta na mape.
+TriPin rieši tento problém tým, že používateľovi umožní fotografiu vytvoriť a hneď ju zaradiť do priečinka, označiť značkami a voliteľne uložiť jej súradnice. Mesto a geografické miesto sa môžu doplniť neskôr; fotografie bude možné prehliadať, triediť a vyhľadávať a v rozšírení MVP zobraziť v hierarchii pre mapu cestovania.
 
 ## 2. Používatelia a roly
 
@@ -45,9 +45,9 @@ Všetky údaje patria do lokálnej inštalácie aplikácie. Aplikácia neposkytu
 
 **3.1.8.** Používateľ môže uložiť fotografiu bez značky.
 
-**3.1.9.** Aplikácia môže po udelení oprávnenia používateľom zistiť mesto, v ktorom fotografia vznikla, a uložiť ho k snímke.
+**3.1.9.** Aplikácia môže po udelení oprávnenia používateľom získať a uložiť súradnice, na ktorých fotografia vznikla. Mesto a geografické miesto sa určujú asynchrónne alebo ručne.
 
-**3.1.10.** Ak používateľ odmietne prístup k polohe alebo sa mesto nepodarí zistiť, aplikácia napriek tomu umožní fotografiu uložiť.
+**3.1.10.** Ak používateľ odmietne prístup k polohe alebo sa polohu nepodarí zistiť, aplikácia napriek tomu umožní fotografiu uložiť.
 
 ### 3.2 Priečinky
 
@@ -87,7 +87,7 @@ Všetky údaje patria do lokálnej inštalácie aplikácie. Aplikácia neposkytu
 
 **3.4.3.** Používateľ môže triediť fotografie podľa dátumu od najnovších po najstaršie alebo opačne.
 
-**3.4.4.** Používateľ môže zobraziť dostupné informácie o fotografii, napríklad dátum, priečinok, značky a uložené mesto.
+**3.4.4.** Používateľ môže zobraziť dostupné informácie o fotografii, napríklad dátum, priečinok, značky, súradnice, mesto a potvrdené miesto.
 
 **3.4.5.** Používateľ môže odstrániť fotografiu po potvrdení tejto akcie.
 
@@ -101,9 +101,9 @@ Všetky údaje patria do lokálnej inštalácie aplikácie. Aplikácia neposkytu
 
 **3.5.3.** Export nemení ani neodstraňuje originálne fotografie uložené v TriPin.
 
-### 3.6 Budúce funkcie — výlety a miesta
+### 3.6 Rozšírenie MVP — výlety a miesta
 
-Nasledujúce požiadavky predstavujú plánované rozšírenia a nie sú súčasťou MVP.
+Nasledujúce požiadavky sú rozšírením MVP. Základné súradnice a ručné miesto nesmú byť blokované ich prípadným odkladom.
 
 **3.6.1.** Používateľ môže vytvoriť výlet a priradiť k nemu vybrané fotografie.
 
@@ -152,19 +152,64 @@ Nasledujúce požiadavky predstavujú plánované rozšírenia a nie sú súčas
 - Zdieľaná knižnica, spoločné priečinky a spolupráca viacerých používateľov.
 - Automatická AI analýza obsahu fotografie a rozpoznávanie objektov.
 - Nepretržité sledovanie GPS alebo zaznamenávanie trasy na pozadí.
-- Automaticky vytvorená interaktívna mapa výletu; mapa je budúcou funkciou.
-- Automatické návrhy značiek podľa miest a bodov záujmu; návrhy sú budúcou funkciou.
+- Automaticky vytvorená interaktívna mapa výletu bez potvrdených alebo dostupných lokalizačných údajov.
+- Automatické rozpoznávanie objektov vo fotografiách; návrhy miest sú založené iba na geokódovaní a potvrdení používateľom.
 - Pokročilá úprava fotografií, napríklad filtre, retuš alebo úprava farieb.
 - Export celého priečinka ako samostatná operácia; MVP zahŕňa export jednej alebo viacerých vybraných fotografií.
 
-## 6. Otvorené otázky
+## 6. Definitívne rozhodnutia pre MVP
 
-1. Má aplikácia ukladať iba názov mesta, alebo aj presné súradnice? Presné súradnice by boli potrebné na presné body fotografií na budúcej mape; mesto postačuje pre MVP.
-2. Ktorá služba sa použije na prevod polohy na mesto a neskôr na zobrazenie mapy a bodov záujmu?
-3. Má byť rozhranie v MVP výhradne v slovenčine alebo má byť od začiatku pripravené na ďalšie jazyky?
-4. Aké formáty a maximálny počet fotografií má podporovať hromadný export?
-5. Má sa pri odstránení značky odstrániť iba značka, alebo sa má používateľovi ponúknuť aj hromadné odstránenie tejto značky zo všetkých fotografií? Navrhované správanie: značka sa odstráni a jej väzby sa zrušia, fotografie zostanú zachované.
-6. Má používateľ môcť vytvoriť prázdny výlet a dopĺňať fotografie neskôr, alebo sa výlet vytvára vždy výberom existujúcich fotografií?
-7. Ako sa má určiť hranica medzi miestami na mape, ktoré sa majú považovať za rovnaké miesto?
-8. Aká je požadovaná hranica veľkosti alebo počtu fotografií v knižnici a aký výkon vyhľadávania sa očakáva pri veľkej zbierke?
+Tieto rozhodnutia nahrádzajú pôvodné otvorené otázky. Ak sa zmenia, musí sa aktualizovať tento dokument, dizajn aj backlog.
+
+### 6.1 Poloha fotografie
+
+- Fotografia môže obsahovať voliteľné `latitude` a `longitude` v desatinných stupňoch.
+- Súradnice sa uložia okamžite, keď sú dostupné a používateľ udelil oprávnenie. Uloženie fotografie nesmie čakať na internet ani na určenie mesta.
+- Aplikácia nesleduje polohu na pozadí. Poloha sa získava iba v súvislosti s vytvorením alebo úpravou fotografie.
+- Používateľ môže miesto doplniť alebo opraviť ručne. Ak miesto nechce uviesť, fotografia ostane v stave `Lokácia neuvedená`.
+
+### 6.2 Mesto, krajina a miesto
+
+- Reverse geocoding je asynchrónne doplnenie údajov, nie podmienka uloženia fotografie.
+- Základná hierarchia mapy je `Krajina → Mesto → Miesto → Fotografie`. Krajina je voliteľná a môže sa skryť v používateľskom rozhraní.
+- Automaticky navrhnuté miesto sa nikdy nepriradí bez potvrdenia používateľom.
+- Návrhy najbližších miest sa zobrazia ako voliteľné možnosti s názvom a vzdialenosťou. Používateľ môže vybrať `Iné miesto` alebo `Preskočiť`.
+- Potvrdené miesto sa v aktuálnej verzii ukladá ako samostatná lokačná značka (`isLocation = true`), oddelená od bežných používateľských značiek. Súradnice zostávajú uložené priamo pri fotografii; samostatný `Place` model je budúce rozšírenie.
+- Ak nie je dostupná sieť, súradnice zostanú uložené a nedokončené určenie mesta alebo miesta sa zaradí do lokálnej čakajúcej práce. Po obnovení siete sa spracovanie môže zopakovať.
+- Ak geokódovanie zlyhá opakovane, fotografia zostane použiteľná so súradnicami alebo bez lokácie a používateľ dostane možnosť zadať mesto ručne.
+- Centrum skupiny mesta poskytne geokódovací zdroj. Ak nie je dostupné, použije sa priemer súradníc fotografií patriacich do skupiny ako dočasná vizualizácia.
+
+### 6.3 Rozdelenie realizácie
+
+- **MVP základ:** súradnice, voliteľné oprávnenie, manuálne mesto/miesto, stav bez lokácie a lokálne uloženie bez siete.
+- **MVP rozšírenie:** automatické určenie mesta, návrhy blízkych miest, čakajúca práca po obnovení siete a mapa s hierarchiou krajina/mesto/miesto.
+- Ak externý geokódovací alebo mapový zdroj neumožní stabilnú realizáciu v rovnakom cykle, rozšírenie sa odloží bez zmeny dátového modelu a bez odstránenia uložených súradníc.
+
+### 6.4 Ostatné rozhodnutia
+
+- Rozhranie MVP je predvolene v slovenčine a texty sa pripravujú na budúcu lokalizáciu.
+- Pri odstránení značky sa odstránia iba značka a jej väzby; fotografie zostanú zachované.
+- Export podporuje jednu alebo viac fotografií; presný limit a formáty sa určia podľa Android Storage Access Framework bez umelého limitu v doménovej logike.
+- Výlet môže byť vytvorený z existujúcich fotografií; prázdny výlet nie je podmienkou MVP.
+- Pri rovnakej lokalite sa v aktuálnej verzii používa normalizovaný názov lokačnej značky spolu s príznakom `isLocation`; stabilný `placeId` a samostatný `Place` model zostávajú budúcim rozšírením.
+
+## 7. Akceptačné kritériá
+
+Požiadavka sa považuje za hotovú až vtedy, keď:
+
+- je implementovaná v zdrojovom kóde a správanie zodpovedá tejto špecifikácii;
+- prechádza relevantnými unit, repository alebo UI testami; ak test vyžaduje fyzické zariadenie, musí byť uvedené, že bol iba skompilovaný;
+- zlyhanie oprávnenia, siete, úložiska alebo vstupu nevedie k strate už uložených fotografií ani k poškodeniu databázy;
+- používateľ dostane zrozumiteľný stav úspechu, načítavania alebo chyby;
+- zmena dátového modelu obsahuje explicitnú Room migráciu a aktualizáciu dokumentácie;
+- po dokončení sa aktualizuje `IMPLEMENTATION_STATUS.md` a overí sa `git diff --check`.
+
+## 8. Pravidlá pre agenta
+
+- Pred zmenou prečítať relevantné časti `SPEC.md`, `DESIGN.md`, `CODE_STRUCTURE.md` a `IMPLEMENTATION_STATUS.md`.
+- Zachovať existujúce používateľské zmeny a neupravovať nesúvisiace súbory.
+- Nepoužívať deštruktívnu migráciu databázy ani mazať používateľské fotografie pri oprave schémy.
+- Pri externom zdroji uviesť jeho účel, obmedzenia, atribúciu a správanie bez siete; tajomstvá a API kľúče neukladať do repozitára.
+- Po každej významnej zmene spustiť primeranú kontrolu, stručne opísať výsledok a navrhnúť samostatné commit message.
+- Ak sa požiadavky v dokumentoch rozchádzajú, za zdroj pravdy považovať tento `SPEC.md` a rozpor opraviť v ostatných dokumentoch.
 

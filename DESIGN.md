@@ -21,7 +21,7 @@ TriPin má používateľovi umožniť usporiadať fotografiu už pri jej vytvore
 - **Najprv fotografia:** vytvorenie a uloženie snímky má byť dostupné priamo z hlavného zobrazenia.
 - **Rýchle zaradenie:** posledný alebo aktuálny priečinok sa ponúkne automaticky; výber značiek nesmie používateľa nútiť opustiť proces ukladania.
 - **Priečinky a značky sú odlišné nástroje:** priečinok určuje miesto v hierarchii; značka je nezávislý atribút fotografie.
-- **Používateľ rozhoduje:** poloha a návrhy značiek sú voliteľné, mazanie je potvrdené a export nezasahuje do originálov.
+- **Používateľ rozhoduje:** poloha a návrhy miest sú voliteľné, geokódovaný návrh vyžaduje potvrdenie, mazanie je potvrdené a export nezasahuje do originálov.
 - **Lokálne fungovanie:** základná práca s knižnicou nevyžaduje účet ani sieťové pripojenie.
 - **Postupné rozšírenie:** model a navigácia majú umožniť doplniť výlety a mapu bez narušenia základnej galérie.
 
@@ -75,7 +75,7 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 | Vyhľadávanie | Výber značiek a spôsobu zhody | Vybrať značky, prepínať AND/OR, otvoriť výsledok |
 | Značky | Zobrazenie a úprava značiek | Vytvoriť a premenovať značku |
 | Kamera | Živý náhľad a zachytenie snímky | Odfotiť, zatvoriť kameru |
-| Náhľad a zaradenie | Kontrola snímky pred uložením | Odfotiť znova, vybrať priečinok, pridať značky, povoliť polohu, uložiť |
+| Náhľad a zaradenie | Kontrola snímky pred uložením | Odfotiť znova, vybrať priečinok, pridať značky, povoliť polohu, potvrdiť miesto alebo preskočiť, uložiť |
 | Detail fotografie | Zobrazenie snímky a dostupných metadát | Priblížiť, upraviť priečinok alebo značky, exportovať, odstrániť |
 | Nastavenia | Predvoľby a informácie o lokálnom ukladaní | Nastaviť predvolené triedenie a preferencie polohy |
 | Výlet (budúca funkcia) | Zoznam a zhrnutie vybraných fotografií výletu | Vytvoriť výlet, prezerať snímky, otvoriť mapu |
@@ -88,11 +88,13 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 1. Používateľ otvorí kameru z knižnice alebo z konkrétneho priečinka.
 2. Aplikácia zobrazí živý náhľad a používateľ vytvorí snímku.
 3. Aplikácia zobrazí náhľad s možnosťou fotografiu zahodiť a odfotiť znova alebo pokračovať.
-4. Pri pokračovaní sa otvorí krok zaradenia: cieľový priečinok, značky a voliteľné mesto.
-5. Ak sa fotografovalo z priečinka, tento priečinok je predvoleným cieľom.
-6. Poloha sa načíta iba po udelení súhlasu; pri odmietnutí sa tok ukladania nezastaví.
-7. Používateľ potvrdí uloženie. Aplikácia uloží obrazový súbor a jeho metadáta.
-8. Po úspešnom uložení sa používateľ vráti do knižnice alebo priečinka, z ktorého fotografovanie začal.
+4. Pri pokračovaní sa otvorí krok zaradenia: cieľový priečinok, značky a voliteľná poloha.
+5. Ak sú dostupné súradnice, aplikácia môže zobraziť návrhy mesta a blízkych miest s vzdialenosťou.
+6. Používateľ návrh potvrdí, vyberie `Iné miesto`, alebo pokračuje bez potvrdeného miesta.
+7. Ak sa fotografovalo z priečinka, tento priečinok je predvoleným cieľom.
+8. Poloha sa načíta iba po udelení súhlasu; pri odmietnutí sa tok ukladania nezastaví.
+9. Používateľ potvrdí uloženie. Aplikácia uloží obrazový súbor, súradnice a ostatné metadáta bez čakania na sieť.
+10. Po úspešnom uložení sa používateľ vráti do knižnice alebo priečinka, z ktorého fotografovanie začal.
 
 ### 5.2 Vyhľadanie fotografií podľa značiek
 
@@ -168,8 +170,11 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 - `createdAt` — dátum vytvorenia fotografie použitý na triedenie.
 - `savedAt` — čas uloženia do TriPin.
 - `sizeBytes`, `width`, `height`, `mimeType` — základné informácie o súbore.
-- `city` — voliteľné mesto získané so súhlasom používateľa.
-- `latitude`, `longitude` — voliteľné súradnice iba v prípade, že sa rozhodne ukladať presnú polohu; táto potreba je otvorenou otázkou pre mapové funkcie.
+- `latitude`, `longitude` — voliteľné súradnice v desatinných stupňoch, uložené okamžite, keď sú dostupné.
+- `locationStatus` — stav `UNKNOWN`, `COORDINATES_ONLY`, `RESOLVED` alebo `MANUALLY_SET`.
+- `countryCode`, `cityName` — voliteľné údaje odvodené reverse geocodingom alebo zadané používateľom.
+- Potvrdené miesto sa v aktuálnej verzii reprezentuje samostatnou lokačnou značkou s príznakom `isLocation`; nejde o bežnú používateľskú značku. Samostatné polia `placeId`, `placeName`, `placeLatitude` a `placeLongitude` sú pripravené ako budúce rozšírenie.
+- `locationUpdatedAt` — čas poslednej zmeny údajov o lokalite.
 
 ### Folder
 
@@ -183,6 +188,7 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 - `id` — identifikátor značky.
 - `name` — zobrazovaný názov značky.
 - `normalizedName` — normalizovaný názov na vyhľadávanie a kontrolu duplicít.
+- `isLocation` — rozlíšenie lokačnej značky od bežnej používateľskej značky.
 - `color` — voliteľná farba značky.
 - `createdAt` — čas vytvorenia.
 
@@ -190,11 +196,29 @@ Na menšom displeji sa majú zachovať najdôležitejšie akcie bez preplnenia s
 
 Prepojenie fotografie a značky. Jedna fotografia môže mať viac značiek a jedna značka môže byť priradená viacerým fotografiám.
 
+### LocationResolutionJob
+
+Lokálna čakajúca práca pre fotografiu, pri ktorej sa majú po obnovení siete doplniť mesto alebo návrhy miest.
+
+- `id` — identifikátor práce.
+- `photoId` — fotografia, ktorej sa práca týka.
+- `status` — `PENDING`, `IN_PROGRESS`, `DONE` alebo `FAILED`.
+- `attemptCount`, `lastAttemptAt`, `nextAttemptAt` — riadenie opakovania bez blokovania UI.
+- `lastError` — technická chyba pre diagnostiku, nie text určený priamo používateľovi.
+
+### PlaceSuggestion
+
+Dočasný výsledok geokódovania, ktorý sa zobrazí používateľovi na potvrdenie. Potvrdený návrh sa v aktuálnej verzii uloží ako lokačná značka (`isLocation = true`) a priradí sa k fotografii cez `PhotoTag`; samostatná entita `Place` je budúce rozšírenie.
+
+- `providerId`, `name`, `cityName`, `countryCode` — identita a zobrazované údaje.
+- `latitude`, `longitude`, `distanceMeters` — poloha a vzdialenosť od fotografie.
+- Návrh bez potvrdenia nesmie meniť metadáta fotografie.
+
 ### Budúce entity
 
 - **Trip** — názov a metadáta výletu.
 - **TripPhoto** — prepojenie výletu s fotografiami.
-- Poloha pre mapu bude vyžadovať rozhodnutie, či sa uchovávajú presné súradnice, mesto alebo iná forma približného miesta.
+- **TripPlaceGroup** — odvodená skupina pre zobrazenie `Krajina → Mesto → Miesto`; nemá duplikovať zdrojové GPS údaje fotografie.
 
 ## 8. Technická architektúra
 
@@ -209,6 +233,8 @@ Navrhované vrstvy:
    - interné úložisko pre obrazové súbory;
    - CameraX pre získanie fotografie;
    - Android Location APIs pre voliteľné získanie polohy;
+   - abstrakcia `GeocodingProvider` pre mesto a návrhy miest bez väzby na konkrétneho dodávateľa;
+   - WorkManager alebo ekvivalentný mechanizmus pre opakovanie čakajúceho geokódovania;
    - Storage Access Framework a Android Sharesheet pre export;
    - DataStore pre nastavenia.
 
@@ -219,6 +245,9 @@ Navrhované vrstvy:
 - Pri odstránení fotografie sa odstráni súbor aj databázové väzby.
 - Pri odstránení priečinka sa odstráni jeho obsah vrátane vnorených priečinkov; aplikácia má používateľa vopred upozorniť na rozsah operácie.
 - Dlhšie operácie, napríklad načítanie náhľadov alebo export viacerých súborov, nesmú blokovať hlavné vlákno.
+- Uloženie fotografie nesmie zlyhať iba preto, že geokódovanie alebo sieť nie sú dostupné.
+- Návrhy miest sa zobrazujú s vzdialenosťou a vyžadujú potvrdenie; aplikácia nesmie automaticky priradiť najbližšiu atrakciu.
+- Opakované geokódovanie musí byť idempotentné: úspešné spracovanie nesmie vytvoriť duplicitné miesto ani duplicitnú prácu.
 
 ## 9. Stavové a chybové situácie
 
@@ -245,13 +274,15 @@ Každá obrazovka pracujúca s dátami má definovať:
 1. Fotografovať z koreňovej knižnice, potvrdiť snímku, zvoliť priečinok a značky a overiť jej zobrazenie v galérii.
 2. Fotografovať z vnoreného priečinka a overiť, že tento priečinok je predvoleným cieľom.
 3. Odmietnuť oprávnenie na polohu a overiť, že fotografiu je stále možné uložiť.
-4. Priradiť fotografii viacero značiek a overiť výsledky vyhľadávania AND aj OR.
-5. Presunúť fotografiu medzi priečinkami a overiť zachovanie značiek a metadát.
-6. Odstrániť priečinok s vnoreným obsahom a overiť potvrdenie aj odstránenie súborov a záznamov.
-7. Exportovať viac fotografií a overiť, že originály v TriPin zostali nezmenené.
-8. Otvoriť fotografiu s chýbajúcim miestom alebo inými metadátami a overiť, že UI nezobrazuje zavádzajúce údaje.
+4. Uložiť fotografiu so súradnicami bez siete a overiť, že vznikne čakajúca práca na neskoršie určenie mesta.
+5. Zobraziť návrhy miest, potvrdiť jednu z nich a overiť, že sa uloží ako lokačná značka oddelená od bežných značiek.
+6. Priradiť fotografii viacero značiek a overiť výsledky vyhľadávania AND aj OR.
+7. Presunúť fotografiu medzi priečinkami a overiť zachovanie značiek a metadát.
+8. Odstrániť priečinok s vnoreným obsahom a overiť potvrdenie aj odstránenie súborov a záznamov.
+9. Exportovať viac fotografií a overiť, že originály v TriPin zostali nezmenené.
+10. Otvoriť fotografiu s chýbajúcim miestom alebo inými metadátami a overiť, že UI nezobrazuje zavádzajúce údaje.
 
-## 12. Stav existujúceho projektu
+## 12. Aktuálny stav implementácie
 
-Aktuálny Android projekt už obsahuje základ aplikácie na Kotlin/Compose s navigáciou medzi domovskou obrazovkou, kamerou, správou značiek a detailom fotografie, ako aj základné dátové modely a lokálnu databázovú vrstvu. Súčasný zdrojový kód je však východiskový scaffold a nepokrýva celý rozsah špecifikácie. Najmä úplný tok náhľadu a uloženia, správa hierarchie priečinkov, priraďovanie a vyhľadávanie značiek, export, geolokácia a úplné stavy používateľského rozhrania vyžadujú ďalšiu implementáciu.
+Tento dokument opisuje cieľový návrh. Skutočný stav zdrojového kódu, vrátane neimplementovaných funkcií a známych technických problémov, je vedený v samostatnom dokumente [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).
 
