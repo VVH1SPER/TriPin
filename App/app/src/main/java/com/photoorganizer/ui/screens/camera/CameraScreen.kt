@@ -219,7 +219,10 @@ fun CameraScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Button(onClick = { capturedPhotoPath = null }, modifier = Modifier.weight(1f)) {
+                Button(onClick = {
+                    capturedPhotoPath?.let(viewModel::discardPendingPhoto)
+                    capturedPhotoPath = null
+                }, modifier = Modifier.weight(1f)) {
                     Text("Retake")
                 }
                 Button(

@@ -6,6 +6,8 @@ import com.photoorganizer.model.FolderEntity
 import com.photoorganizer.model.PhotoEntity
 import com.photoorganizer.model.PhotoTagCrossRef
 import com.photoorganizer.model.TagEntity
+import android.graphics.BitmapFactory
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 import java.util.UUID
@@ -58,7 +60,21 @@ class PhotoRepository private constructor(
     }
 
     suspend fun deleteFolder(folderId: Long) {
-        folderDao.deleteFolder(folderId)
+        val folder = folderDao.getFolderById(folderId) ?: return
+        if (folder.isSystem) return
+
+        val folders = folderDao.getFolderTree(folderId)
+        val folderIds = folders.map { it.id }
+        val photos = photoDao.getPhotosByFolders(folderIds)
+
+        database.withTransaction {
+            if (photos.isNotEmpty()) {
+                photoDao.deletePhotosByIds(photos.map { it.id })
+            }
+            folderDao.deleteFolders(folderIds)
+        }
+
+        photos.forEach { getPhotoFile(it).delete() }
     }
 
     suspend fun createTag(name: String): TagEntity? {
@@ -98,28 +114,45 @@ class PhotoRepository private constructor(
 
         val targetDir = File(context.filesDir, "photos").apply { mkdirs() }
         val targetFile = File(targetDir, "${UUID.randomUUID()}.jpg")
-        sourceFile.copyTo(targetFile, overwrite = false)
+        val temporaryTarget = File(targetDir, ".${targetFile.name}.pending")
 
-        val photo = PhotoEntity(
-            id = UUID.randomUUID().toString(),
-            fileName = targetFile.name,
-            folderId = folderId,
-            createdAt = createdAt,
-            savedAt = System.currentTimeMillis(),
-            sizeBytes = targetFile.length(),
-            width = 0,
-            height = 0,
-            mimeType = "image/jpeg",
-            latitude = latitude,
-            longitude = longitude
-        )
+        try {
+            sourceFile.copyTo(temporaryTarget, overwrite = false)
+            if (!temporaryTarget.renameTo(targetFile)) {
+                error("Could not finalize photo file")
+            }
 
-        photoDao.insertPhoto(photo)
-        if (tagIds.isNotEmpty()) {
-            photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(targetFile.absolutePath, bounds)
+
+            val photo = PhotoEntity(
+                id = UUID.randomUUID().toString(),
+                fileName = targetFile.name,
+                folderId = folderId,
+                createdAt = createdAt,
+                savedAt = System.currentTimeMillis(),
+                sizeBytes = targetFile.length(),
+                width = bounds.outWidth.coerceAtLeast(0),
+                height = bounds.outHeight.coerceAtLeast(0),
+                mimeType = "image/jpeg",
+                latitude = latitude,
+                longitude = longitude
+            )
+
+            database.withTransaction {
+                photoDao.insertPhoto(photo)
+                if (tagIds.isNotEmpty()) {
+                    photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photo.id, it) })
+                }
+            }
+
+            discardPendingPhoto(sourcePath)
+            return photo
+        } catch (exception: Exception) {
+            temporaryTarget.delete()
+            targetFile.delete()
+            return null
         }
-
-        return photo
     }
 
     suspend fun getPhotoById(photoId: String): PhotoEntity? = photoDao.getPhotoById(photoId)
@@ -141,8 +174,17 @@ class PhotoRepository private constructor(
     }
 
     suspend fun deletePhoto(photoId: String) {
+        val photo = photoDao.getPhotoById(photoId) ?: return
         photoDao.clearPhotoTags(photoId)
         photoDao.deletePhotoById(photoId)
+        getPhotoFile(photo).delete()
+    }
+
+    fun discardPendingPhoto(sourcePath: String) {
+        val sourceFile = File(sourcePath)
+        if (sourceFile.absolutePath.startsWith(File(context.cacheDir, "camera").absolutePath)) {
+            sourceFile.delete()
+        }
     }
 
     suspend fun getFolderById(folderId: Long): FolderEntity? = folderDao.getFolderById(folderId)

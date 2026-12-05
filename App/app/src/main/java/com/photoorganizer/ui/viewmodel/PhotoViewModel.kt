@@ -99,6 +99,10 @@ class PhotoViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun discardPendingPhoto(sourcePath: String) {
+        repository.discardPendingPhoto(sourcePath)
+    }
+
     fun getPhotoById(photoId: String): StateFlow<PhotoEntity?> {
         return photos
             .map { list -> list.firstOrNull { it.id == photoId } }

@@ -18,6 +18,17 @@ interface FolderDao {
     @Query("SELECT * FROM folders WHERE parentId = :parentId ORDER BY name ASC")
     fun getChildFolders(parentId: Long?): Flow<List<FolderEntity>>
 
+    @Query("""
+        WITH RECURSIVE folder_tree AS (
+            SELECT * FROM folders WHERE id = :folderId
+            UNION ALL
+            SELECT folders.* FROM folders
+            INNER JOIN folder_tree ON folders.parentId = folder_tree.id
+        )
+        SELECT * FROM folder_tree
+    """)
+    suspend fun getFolderTree(folderId: Long): List<FolderEntity>
+
     @Query("SELECT * FROM folders WHERE id = :folderId")
     suspend fun getFolderById(folderId: Long): FolderEntity?
 
@@ -32,4 +43,7 @@ interface FolderDao {
 
     @Query("DELETE FROM folders WHERE id = :folderId")
     suspend fun deleteFolder(folderId: Long)
+
+    @Query("DELETE FROM folders WHERE id IN (:folderIds)")
+    suspend fun deleteFolders(folderIds: List<Long>)
 }
