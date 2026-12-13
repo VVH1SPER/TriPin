@@ -10,6 +10,15 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 - Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory. Compose UI test pre hierarchiu sa úspešne kompiluje cez `App/gradlew.bat assembleDebugAndroidTest`, ale na tomto počítači nebolo dostupné zariadenie na jeho spustenie.
 - Zdroj overenia: aktuálny zdrojový kód v `App/app/src/main/`
 
+## Posledný pokus o overenie (2026-12-14)
+
+Overenie z koreňového projektu podľa [TEST_PLAN.md](./TEST_PLAN.md) sa v tomto
+prostredí nedostalo ku kompilácii. Gradle Wrapper sa pokúsil stiahnuť Gradle
+8.9, ale sieťové pripojenie bolo zablokované chybou `Permission denied`.
+Výsledok preto nie je označený ako úspešný ani neúspešný test; po sprístupnení
+Gradle distribúcie treba zopakovať `assembleDebug`, `testDebugUnitTest` a
+`assembleDebugAndroidTest`.
+
 ## Súhrn
 
 Projekt je funkčný základ aplikácie, nie hotové MVP. Existuje základná navigácia, kamera, lokálna Room databáza, priečinky, značky a zobrazenie detailu fotografie. Viaceré tlačidlá a obrazovky však ešte neposkytujú správanie požadované v špecifikácii.
