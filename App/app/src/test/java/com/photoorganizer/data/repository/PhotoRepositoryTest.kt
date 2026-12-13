@@ -155,6 +155,35 @@ class PhotoRepositoryTest {
     }
 
     @Test
+    fun movingPhotoToAnotherFolderPreservesTagsAndMetadata() = runBlocking {
+        val sourceFolder = repository.createFolder("Source") ?: error("Source folder was not created")
+        val targetFolder = repository.createFolder("Target") ?: error("Target folder was not created")
+        val tag = requireNotNull(repository.createTag("Travel"))
+        val sourceFile = File(context.cacheDir, "movable-photo.jpg").apply {
+            writeText("movable test photo")
+        }
+        val photo = requireNotNull(
+            repository.savePhoto(
+                sourcePath = sourceFile.path,
+                folderId = sourceFolder.id,
+                tagIds = listOf(tag.id),
+                latitude = 48.1486,
+                longitude = 17.1077
+            )
+        )
+
+        repository.movePhoto(photo.id, targetFolder.id)
+
+        val movedPhoto = requireNotNull(repository.getPhotoById(photo.id))
+        assertEquals(targetFolder.id, movedPhoto.folderId)
+        assertEquals(photo.id, movedPhoto.id)
+        assertEquals(photo.fileName, movedPhoto.fileName)
+        assertEquals(photo.latitude, movedPhoto.latitude)
+        assertEquals(photo.longitude, movedPhoto.longitude)
+        assertEquals(listOf(tag.id), repository.getTagsForPhoto(photo.id).map { it.id })
+    }
+
+    @Test
     fun tagsRejectDuplicatesAndSupportAnyAndAllFiltering() = runBlocking {
         val folder = repository.ensureSystemFolder()
         val travel = requireNotNull(repository.createTag("Travel"))
