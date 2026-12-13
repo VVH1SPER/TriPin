@@ -34,7 +34,6 @@ TriPin/
 │   ├── gradlew, gradlew.bat              # Gradle wrapper pre Unix/Windows
 │   ├── settings.gradle.kts               # Názov projektu a zahrnuté moduly
 │   ├── README.md                         # Pokyny k Android aplikácii
-│   └── Photo_Organizer_Technical_Specification.txt
 ├── gradle/                               # Wrapper konfigurácia v koreňovom projekte
 ├── build.gradle.kts                      # Koreňová Gradle konfigurácia
 ├── gradle.properties                     # Koreňové nastavenia Gradle
