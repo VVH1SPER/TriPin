@@ -6,8 +6,8 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 
 - Dátum: 2026-11-30
 - Projekt: Android aplikácia TriPin
-- Stav zostavenia: `App/gradlew.bat assembleDebug` prešiel úspešne
-- Testy: `App/gradlew.bat testDebugUnitTest` prešiel úspešne; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory. Compose UI test pre hierarchiu sa úspešne kompiluje cez `App/gradlew.bat assembleDebugAndroidTest`, ale na tomto počítači nebolo dostupné zariadenie na jeho spustenie.
+- Stav zostavenia: posledná úspešná historická kontrola použila `App/gradlew.bat assembleDebug`; opakovateľný príkaz pre aktuálnu štruktúru je `.\gradlew.bat :app:assembleDebug` z koreňa.
+- Testy: posledná úspešná historická kontrola použila `App/gradlew.bat testDebugUnitTest`; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory. Aktuálne príkazy sú uvedené v [TEST_PLAN.md](./TEST_PLAN.md). Compose UI test pre hierarchiu sa úspešne kompiluje cez `App/gradlew.bat assembleDebugAndroidTest`, ale na tomto počítači nebolo dostupné zariadenie na jeho spustenie.
 - Zdroj overenia: aktuálny zdrojový kód v `App/app/src/main/`
 
 ## Posledný pokus o overenie (2026-12-14)
