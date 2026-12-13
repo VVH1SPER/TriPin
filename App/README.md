@@ -9,16 +9,11 @@ configuration on an Android 10+ device or emulator.
 
 ## Current implementation status
 
-Photo persistence uses a temporary file before finalization. Saving the photo
-and its tag relations uses a Room transaction. Deleting a photo removes both
-its database records and its private file; deleting a folder in the repository
-traverses nested folders and removes their photo files.
-
-The user interface for complete folder navigation, folder deletion, search,
-export, and location metadata is still tracked in the product backlog.
-
-Folder navigation is now available in the home screen, including nested folder
-creation, renaming, and confirmed deletion of user folders.
+The authoritative implementation status, known limitations and verification
+results are maintained in the repository-level
+[IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md). Do not duplicate
+feature statuses in this module README; update the status document and the
+[TRACEABILITY.md](../TRACEABILITY.md) matrix instead.
 
 ## Project structure
 

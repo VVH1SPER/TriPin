@@ -2,14 +2,11 @@
 
 ## Current development status
 
-The home screen supports nested folders, tag filtering, folder actions and
-photo navigation. Camera captures can include location metadata and tags.
-
-Photo persistence uses temporary files, transactional metadata/tag writes and
-safe cleanup of deleted photos and abandoned camera captures.
-
-The remaining MVP work is tracked in [Product_Backlog.md](Product_Backlog.md).
-The mapping from requirements to implementation and tests is tracked in
+The authoritative implementation status, known limitations and verification
+results are maintained in
+[IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md). The remaining product
+work is tracked in [Product_Backlog.md](Product_Backlog.md), while the mapping
+from requirements to implementation and tests is tracked in
 [TRACEABILITY.md](TRACEABILITY.md).
 
 ## Repository hygiene

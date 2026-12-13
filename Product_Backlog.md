@@ -4,11 +4,11 @@
 
 ## Aktuálny stav stabilizácie
 
-Dokončené v dátovej vrstve: čistenie dočasných záberov, transakčný zápis
-fotografie s väzbami na značky, mazanie súboru pri odstránení fotografie a
-rekurzívne spracovanie súborov pri odstránení stromu priečinkov. UI potvrdenie
-odstránenia fotografie je tiež doplnené. Folder UI, vyhľadávanie, export a
-geolokácia zostávajú v ďalších backlog položkách.
+Aktuálny stav implementácie a známe obmedzenia sú vedené v
+[IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md). Väzba medzi backlogom,
+zdrojovým kódom a testami je vedená v
+[TRACEABILITY.md](./TRACEABILITY.md). Tento dokument obsahuje backlog a
+prioritu práce, nie druhú kópiu aktuálneho stavu aplikácie.
 
 ## INITIATIVE — TRI-I1: Umožniť používateľom rýchlo organizovať a znovu nájsť svoje fotografie
 
