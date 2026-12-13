@@ -1,6 +1,7 @@
 # TriPin — plán overenia
 
-Tento dokument opisuje opakovateľný spôsob overenia projektu. Požiadavky sú
+Tento dokument opisuje opakovateľný spôsob overenia projektu. Všetky príkazy
+sa spúšťajú z koreňového priečinka repozitára. Požiadavky sú
 prepojené so zdrojovým kódom a testami v
 [TRACEABILITY.md](./TRACEABILITY.md). Aktuálny výsledok posledného overenia je
 vedený v [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).

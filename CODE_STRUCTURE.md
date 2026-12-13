@@ -5,6 +5,23 @@ TriPin a účel jej hlavných súborov. Build výstupy, IDE cache a lokálne
 nastavenia (`build/`, `.gradle/`, `.idea/`, `.kotlin/`, `local.properties`)
 nie sú súčasťou zdrojovej štruktúry.
 
+## Gradle vstupný bod
+
+Autoritatívnym Gradle projektom je koreň repozitára. Jeho
+`settings.gradle.kts` pripája Android modul z `App/app`, preto sa build a testy
+spúšťajú z koreňa pomocou koreňového `gradlew.bat`.
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebugAndroidTest
+```
+
+Adresár `App/app` obsahuje zdrojový modul. Súbory Gradle na úrovni `App/` sú
+historická samostatná konfigurácia a nie sú vstupným bodom pre overenie tohto
+repozitára. Pri ďalšom upratovaní štruktúry ich treba buď odstrániť, alebo
+explicitne zjednotiť s koreňovým projektom.
+
 ## Koreň projektu
 
 ```text
