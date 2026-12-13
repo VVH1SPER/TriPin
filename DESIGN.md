@@ -286,14 +286,14 @@ Každá obrazovka pracujúca s dátami má definovať:
 
 ## 11. Testovacie scenáre návrhu
 
-1. Fotografovať z koreňovej knižnice, potvrdiť snímku, zvoliť priečinok a značky a overiť jej zobrazenie v galérii.
-2. Fotografovať z vnoreného priečinka a overiť, že tento priečinok je predvoleným cieľom.
-3. Odmietnuť oprávnenie na polohu a overiť, že fotografiu je stále možné uložiť.
-4. Uložiť fotografiu so súradnicami bez siete a overiť, že vznikne čakajúca práca na neskoršie určenie mesta.
-5. Zobraziť návrhy miest, potvrdiť jednu z nich a overiť, že sa uloží ako lokačná značka oddelená od bežných značiek.
-6. Priradiť fotografii viacero značiek a overiť výsledky vyhľadávania AND aj OR.
-7. Presunúť fotografiu medzi priečinkami a overiť zachovanie značiek a metadát.
-8. Odstrániť priečinok s vnoreným obsahom a overiť potvrdenie aj odstránenie súborov a záznamov.
-9. Exportovať viac fotografií a overiť, že originály v TriPin zostali nezmenené.
-10. Otvoriť fotografiu s chýbajúcim miestom alebo inými metadátami a overiť, že UI nezobrazuje zavádzajúce údaje.
+1. **T-01:** Fotografovať z koreňovej knižnice, potvrdiť snímku, zvoliť priečinok a značky a overiť jej zobrazenie v galérii.
+2. **T-02:** Fotografovať z vnoreného priečinka a overiť, že tento priečinok je predvoleným cieľom.
+3. **T-03:** Odmietnuť oprávnenie na polohu a overiť, že fotografiu je stále možné uložiť.
+4. **T-04:** Uložiť fotografiu so súradnicami bez siete a overiť, že vznikne čakajúca práca na neskoršie určenie mesta.
+5. **T-05:** Zobraziť návrhy miest, potvrdiť jednu z nich a overiť, že sa uloží ako lokačná značka oddelená od bežných značiek.
+6. **T-06:** Priradiť fotografii viacero značiek a overiť výsledky vyhľadávania AND aj OR.
+7. **T-07:** Presunúť fotografiu medzi priečinkami a overiť zachovanie značiek a metadát.
+8. **T-08:** Odstrániť priečinok s vnoreným obsahom a overiť potvrdenie aj odstránenie súborov a záznamov.
+9. **T-09:** Exportovať viac fotografií a overiť, že originály v TriPin zostali nezmenené.
+10. **T-10:** Otvoriť fotografiu s chýbajúcim miestom alebo inými metadátami a overiť, že UI nezobrazuje zavádzajúce údaje.
 

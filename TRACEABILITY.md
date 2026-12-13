@@ -13,6 +13,26 @@ Opakovateľný postup overenia je v
 - **Čiastočne** — časť správania existuje, ale chýba implementácia alebo test.
 - **Naplánované** — požiadavka je v návrhu alebo backlogu, ale nie je hotová.
 
+## Dizajnové rozhodnutia a testovacie scenáre
+
+| Rozhodnutie | Primárny scenár | Ďalšie overenie |
+|---|---|---|
+| D-01 | T-01, T-02 | T-07 |
+| D-02 | T-01 | T-09 |
+| D-03 | T-01 | T-08, test rollbacku v `PhotoRepositoryTest.kt` |
+| D-04 | T-06, T-07 | T-01 |
+| D-05 | T-03, T-04 | T-10 |
+| D-06 | T-05 | `PlaceTagRecommendationTest.kt` |
+| D-07 | T-09 | manuálny export na zariadení |
+| D-08 | T-08 | potvrdenie mazania v UI |
+| D-09 | T-01, T-04 | unit/repository testy |
+| D-10 | T-04, T-10 | scenáre budúcej mapy po implementácii |
+
+Scenáre `T-01` až `T-10` sú definované v časti 11 dokumentu
+[DESIGN.md](./DESIGN.md). Ak scenár ešte nie je automatizovaný, stav musí byť
+uvedený ako manuálny alebo naplánovaný; nesmie sa označiť ako úspešne overený
+iba na základe existencie návrhu.
+
 ## MVP — fotografovanie a ukladanie
 
 | ID | Požiadavka | Implementácia | Overenie | Stav |
