@@ -9,6 +9,8 @@ Photo persistence uses temporary files, transactional metadata/tag writes and
 safe cleanup of deleted photos and abandoned camera captures.
 
 The remaining MVP work is tracked in [Product_Backlog.md](Product_Backlog.md).
+The mapping from requirements to implementation and tests is tracked in
+[TRACEABILITY.md](TRACEABILITY.md).
 
 ## Repository hygiene
 
