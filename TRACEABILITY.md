@@ -2,7 +2,8 @@
 
 Tento dokument prepája požiadavky z [SPEC.md](./SPEC.md) a user stories z
 [Product_Backlog.md](./Product_Backlog.md) s konkrétnymi časťami zdrojového
-kódu a testami. Opakovateľný postup overenia je v
+kódu, rozhodnutiami `D-01` až `D-10` z [DESIGN.md](./DESIGN.md) a testami.
+Opakovateľný postup overenia je v
 [TEST_PLAN.md](./TEST_PLAN.md). Aktuálny stav je zosúladený s
 [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).
 

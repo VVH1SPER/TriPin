@@ -21,6 +21,25 @@ TriPin má používateľovi umožniť usporiadať fotografiu už pri jej vytvore
 - **Lokálne fungovanie:** základná práca s knižnicou nevyžaduje účet ani sieťové pripojenie.
 - **Postupné rozšírenie:** model a navigácia majú umožniť doplniť výlety a mapu bez narušenia základnej galérie.
 
+## 1.1 Explicitné dizajnové rozhodnutia
+
+Nasledujúce rozhodnutia sú záväzné pre MVP. Ak sa zmení niektoré rozhodnutie,
+musí sa aktualizovať tento dokument, špecifikácia, matica trasovateľnosti a
+príslušné testy.
+
+| ID | Rozhodnutie | Dôvod a dôsledok |
+|---|---|---|
+| D-01 | TriPin je lokálna Android aplikácia bez účtu a administrátorskej roly. | Knižnica funguje bez servera, registrácie a autentifikácie. |
+| D-02 | Originálne fotografie sa ukladajú do interného úložiska aplikácie. | Iné aplikácie k nim nemajú priamy prístup; export je výslovná používateľská akcia. |
+| D-03 | Súbor fotografie a databázové metadáta sa ukladajú ako jedna konzistentná operácia. | Pri chybe nesmie zostať neúplný záznam alebo osirelý finálny súbor. |
+| D-04 | Priečinok určuje hierarchické umiestnenie a značka je nezávislý atribút fotografie. | Presun fotografie nemení jej značky. |
+| D-05 | GPS je voliteľné a odmietnutie oprávnenia nesmie blokovať uloženie fotografie. | Základný tok funguje aj bez polohy a bez siete. |
+| D-06 | Automatický návrh mesta alebo miesta sa uloží až po potvrdení používateľom. | Geokódovanie nesmie samo priradiť nesprávne miesto. |
+| D-07 | Export používa bezpečné URI a nemení originálne súbory. | Zdieľajú sa iba vybrané fotografie a originál zostáva v aplikácii. |
+| D-08 | Mazanie fotografie alebo priečinka je deštruktívna operácia s potvrdením. | Používateľ musí vidieť rozsah operácie pred jej vykonaním. |
+| D-09 | Databázové, súborové a sieťové operácie prebiehajú mimo hlavného vlákna. | Dlhšie operácie nesmú zablokovať používateľské rozhranie. |
+| D-10 | Budúce funkcie výletov a mapy nesmú meniť základný model fotografie. | MVP zostáva použiteľné aj bez sieťových rozšírení. |
+
 ## 2. Cieľové zariadenie a technologický návrh
 
 - Platforma: Android, primárne telefóny.
