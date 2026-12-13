@@ -8,6 +8,8 @@ results are maintained in
 work is tracked in [Product_Backlog.md](Product_Backlog.md), while the mapping
 from requirements to implementation and tests is tracked in
 [TRACEABILITY.md](TRACEABILITY.md).
+The reproducible verification steps are documented in
+[TEST_PLAN.md](TEST_PLAN.md).
 
 ## Repository hygiene
 

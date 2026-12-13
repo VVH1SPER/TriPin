@@ -29,6 +29,7 @@ TriPin/
 ├── DESIGN.md                             # Návrh a pravidlá dizajnu
 ├── SPEC.md                               # Funkčná špecifikácia
 ├── TRACEABILITY.md                        # Požiadavky, kód, testy a stav
+├── TEST_PLAN.md                            # Opakovateľný plán overenia
 ├── Product_Backlog.md                    # Produktový backlog
 ├── project.md                            # Produktový prehľad a MVP
 ├── project_prompt.md                     # Pôvodné zadanie projektu

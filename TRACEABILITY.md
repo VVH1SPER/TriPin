@@ -2,7 +2,8 @@
 
 Tento dokument prepája požiadavky z [SPEC.md](./SPEC.md) a user stories z
 [Product_Backlog.md](./Product_Backlog.md) s konkrétnymi časťami zdrojového
-kódu a testami. Aktuálny stav je zosúladený s
+kódu a testami. Opakovateľný postup overenia je v
+[TEST_PLAN.md](./TEST_PLAN.md). Aktuálny stav je zosúladený s
 [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).
 
 ## Legenda stavov
