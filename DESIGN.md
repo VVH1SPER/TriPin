@@ -1,14 +1,10 @@
 # TriPin — Dizajnový dokument
 
-## Aktuálna implementácia konzistencie dát
-
-- Pri ukladaní fotografie sa vytvorí dočasný súbor a až potom finálny súbor.
-- Metadáta fotografie a väzby na značky sa zapíšu v jednej Room transakcii.
-- Pri zlyhaní sa rozpracované súbory odstránia.
-- Odstránenie fotografie odstráni súbor aj databázové väzby.
-- Odstránenie priečinka v dátovej vrstve prechádza celý strom podpriečinkov.
-- Domovská obrazovka zobrazuje priečinky podľa aktuálnej úrovne, umožňuje vstup do podpriečinka a návrat k nadradenému priečinku.
-- V používateľských priečinkoch sú dostupné akcie premenovania a odstránenia s potvrdením; systémový priečinok je chránený.
+Tento dokument opisuje cieľový návrh aplikácie, architektonické rozhodnutia,
+pravidlá správania a testovateľné scenáre. Neobsahuje priebežnú históriu
+implementácie ani tvrdenia o tom, ktoré časti zdrojového kódu sú aktuálne
+hotové. Aktuálny stav, známe obmedzenia a výsledky overenia sú vedené v
+[IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).
 
 ## 1. Účel a princípy návrhu
 
@@ -281,8 +277,4 @@ Každá obrazovka pracujúca s dátami má definovať:
 8. Odstrániť priečinok s vnoreným obsahom a overiť potvrdenie aj odstránenie súborov a záznamov.
 9. Exportovať viac fotografií a overiť, že originály v TriPin zostali nezmenené.
 10. Otvoriť fotografiu s chýbajúcim miestom alebo inými metadátami a overiť, že UI nezobrazuje zavádzajúce údaje.
-
-## 12. Aktuálny stav implementácie
-
-Tento dokument opisuje cieľový návrh. Skutočný stav zdrojového kódu, vrátane neimplementovaných funkcií a známych technických problémov, je vedený v samostatnom dokumente [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md).
 
