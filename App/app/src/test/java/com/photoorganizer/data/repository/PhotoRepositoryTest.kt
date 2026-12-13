@@ -201,6 +201,20 @@ class PhotoRepositoryTest {
     }
 
     @Test
+    fun movingPhotoToUnknownFolderLeavesPhotoUnchanged() = runBlocking {
+        val sourceFolder = repository.createFolder("Source") ?: error("Source folder was not created")
+        val sourceFile = File(context.cacheDir, "invalid-target-photo.jpg").apply {
+            writeText("photo with invalid target")
+        }
+        val photo = requireNotNull(repository.savePhoto(sourceFile.path, sourceFolder.id, emptyList()))
+
+        val moved = repository.movePhoto(photo.id, 999_999L)
+
+        assertFalse(moved)
+        assertEquals(sourceFolder.id, requireNotNull(repository.getPhotoById(photo.id)).folderId)
+    }
+
+    @Test
     fun tagsRejectDuplicatesAndSupportAnyAndAllFiltering() = runBlocking {
         val folder = repository.ensureSystemFolder()
         val travel = requireNotNull(repository.createTag("Travel"))

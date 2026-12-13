@@ -214,8 +214,12 @@ class PhotoRepository internal constructor(
         photoDao.insertPhotoTags(tagIds.map { PhotoTagCrossRef(photoId, it) })
     }
 
-    suspend fun movePhoto(photoId: String, folderId: Long) {
+    suspend fun movePhoto(photoId: String, folderId: Long): Boolean {
+        if (photoDao.getPhotoById(photoId) == null || folderDao.getFolderById(folderId) == null) {
+            return false
+        }
         photoDao.movePhotoToFolder(photoId, folderId)
+        return true
     }
 
     suspend fun deletePhoto(photoId: String) {

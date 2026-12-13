@@ -49,7 +49,7 @@ iba na základe existencie návrhu.
 | TRI-5 | Vytvoriť koreňový alebo vnorený priečinok | `HomeScreen.kt`, `FolderDao.kt`, `PhotoRepository.kt` | `HomeScreenTest.kt`, `PhotoRepositoryTest.kt` overuje prázdny názov | Čiastočne |
 | TRI-6 | Premenovať priečinok | `HomeScreen.kt`, `FolderDao.kt` | UI test premenovania je potrebné doplniť | Čiastočne |
 | TRI-7 | Odstrániť priečinok s obsahom | `PhotoRepository.kt`, `FolderDao.kt` | `PhotoRepositoryTest.kt` overuje rekurziu a ochranu systémového priečinka | Čiastočne |
-| TRI-8 | Presunúť fotografiu do iného priečinka | `PhotoDao.kt`, `PhotoRepository.kt` | `PhotoRepositoryTest.kt` overuje zachovanie tagov a metadát; UI tok chýba | Čiastočne |
+| TRI-8 | Presunúť fotografiu do iného priečinka | `PhotoDao.kt`, `PhotoRepository.kt` | `PhotoRepositoryTest.kt` overuje zachovanie tagov, metadát a odmietnutie neznámeho cieľa; UI tok chýba | Čiastočne |
 
 ## MVP — značky a vyhľadávanie
 
