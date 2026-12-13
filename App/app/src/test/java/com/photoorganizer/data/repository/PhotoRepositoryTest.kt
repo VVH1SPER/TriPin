@@ -136,6 +136,23 @@ class PhotoRepositoryTest {
     }
 
     @Test
+    fun systemFolderCannotBeDeleted() = runBlocking {
+        val systemFolder = repository.ensureSystemFolder()
+
+        repository.deleteFolder(systemFolder.id)
+
+        assertNotNull(database.folderDao().getFolderById(systemFolder.id))
+    }
+
+    @Test
+    fun blankFolderNameDoesNotCreateFolder() = runBlocking {
+        val blankFolder = repository.createFolder("   ")
+
+        assertNull(blankFolder)
+        assertTrue(database.folderDao().getAllFolders().first().isEmpty())
+    }
+
+    @Test
     fun deletingFolderRemovesDescendantPhotosAndFiles() = runBlocking {
         val parent = repository.createFolder("Trips") ?: error("Parent folder was not created")
         val child = repository.createFolder("Slovakia", parent.id)
