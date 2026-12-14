@@ -195,14 +195,41 @@ Tieto rozhodnutia nahrádzajú pôvodné otvorené otázky. Ak sa zmenia, musí 
 
 ## 7. Akceptačné kritériá
 
-Požiadavka sa považuje za hotovú až vtedy, keď:
+Všeobecné pravidlá nižšie platia pre každú požiadavku, ale samy osebe nie sú
+jej akceptačným kritériom. Požiadavka `TRI-*` je splnená iba vtedy, keď je
+splnené konkrétne kritérium v tabuľke a jeho overenie je zapísané v
+`TRACEABILITY.md` a `IMPLEMENTATION_STATUS.md`.
 
-- je implementovaná v zdrojovom kóde a správanie zodpovedá tejto špecifikácii;
-- prechádza relevantnými unit, repository alebo UI testami; ak test vyžaduje fyzické zariadenie, musí byť uvedené, že bol iba skompilovaný;
-- zlyhanie oprávnenia, siete, úložiska alebo vstupu nevedie k strate už uložených fotografií ani k poškodeniu databázy;
-- používateľ dostane zrozumiteľný stav úspechu, načítavania alebo chyby;
-- zmena dátového modelu obsahuje explicitnú Room migráciu a aktualizáciu dokumentácie;
-- po dokončení sa aktualizuje `IMPLEMENTATION_STATUS.md` a overí sa `git diff --check`.
+| ID | Konkrétne akceptačné kritérium | Minimálne overenie |
+|---|---|---|
+| TRI-1 | Z koreňovej knižnice sa otvorí kamera, vznikne snímka a po potvrdení sa zobrazí v galérii. | T-01, UI test alebo manuálny M-01 |
+| TRI-2 | Potvrdená snímka sa uloží do zvoleného priečinka; po obnovení aplikácie ostane dostupná. | Repository test a T-01 |
+| TRI-3 | Pri ukladaní možno priradiť existujúce aj novovytvorené značky; väzby sú konzistentné aj po chybe. | Repository test a T-01 |
+| TRI-4 | Po súhlase sa uložia súradnice; bez súhlasu alebo bez dostupnej polohy sa fotografia uloží bez GPS. | Repository test a T-03/T-04 na zariadení |
+| TRI-5 | V koreňovej aj vnorenej úrovni možno vytvoriť priečinok; prázdny názov je odmietnutý. | T-02, UI test a repository test |
+| TRI-6 | Používateľský priečinok možno premenovať a nový názov sa zobrazí po návrate na obrazovku. | UI test alebo manuálny M-07 |
+| TRI-7 | Odstránenie priečinka vyžaduje potvrdenie a odstráni jeho vnorené priečinky, fotografie, súbory a väzby bez falošného úspechu. | T-08 a chybové testy mazania |
+| TRI-8 | Presun fotografie zmení iba priečinok; súbor, metadáta a značky zostanú zachované. | Repository test a T-07 |
+| TRI-9 | Značku možno vytvoriť, premenovať a odstrániť; duplicita podľa normalizovaného názvu je odmietnutá. | Unit/repository test a M-09 |
+| TRI-10 | Na uloženej fotografii možno pridať aj odobrať viac značiek bez zmeny fotografie. | Repository test a UI test detailu |
+| TRI-11 | Vyhľadávanie v režime AND vráti iba fotografie so všetkými značkami a OR aspoň s jednou. | DAO/repository test pre AND aj OR |
+| TRI-12 | Galéria zobrazí uložené fotografie a detail otvorí správnu fotografiu. | UI test a T-01 |
+| TRI-13 | Triedenie možno prepnúť na najnovšie aj najstaršie a poradie zodpovedá `createdAt`. | DAO test pre oba smery a UI test |
+| TRI-14 | Detail zobrazí iba dostupné metadáta; chýbajúce údaje označí ako neuvedené, nie vymyslenou hodnotou. | T-10 a UI test |
+| TRI-15 | Odstránenie fotografie vyžaduje potvrdenie a odstráni databázový záznam, väzby aj interný súbor. | Repository test a UI test potvrdenia |
+| TRI-16 | Export jednej aj viacerých fotografií použije bezpečné URI a originály v internom úložisku zostanú nezmenené. | Export test a manuálny M-11 na zariadení |
+| TRI-17 | Používateľ môže vytvoriť výlet a priradiť k nemu vybrané fotografie. | Samostatný test po implementácii rozšírenia |
+| TRI-18 | Zhrnutie výletu zobrazí priradené fotografie, dátumy a dostupné miesta. | Samostatný UI test po implementácii |
+| TRI-19 | Mapa zobrazí dostupné miesta fotografií výletu bez blokovania základnej galérie. | Samostatný UI/inštrumentačný test po implementácii |
+| TRI-20 | Súradnice sa uložia aj bez siete a sieťová chyba neblokuje uloženie fotografie. | Repository/offline test a T-04 |
+| TRI-21 | Návrh mesta alebo miesta sa uloží až po explicitnom potvrdení používateľom. | `PlaceTagRecommendationTest` a T-05 |
+| TRI-22 | Po obnovení siete sa čakajúca lokalita spracuje opakovane bez duplicít a bez zmeny originálnej fotografie. | WorkManager integračný test po implementácii |
+
+Pre všetky implementované požiadavky zároveň platí, že chyba oprávnenia,
+siete, úložiska alebo vstupu nesmie poškodiť už uložené dáta, UI musí oznámiť
+stav načítavania/úspechu/chyby a zmena Room modelu musí mať explicitnú
+migráciu. Pri testoch vyžadujúcich emulátor sa rozlišuje kompilácia testu od
+jeho skutočného behu.
 
 ## 8. Pravidlá pre agenta
 

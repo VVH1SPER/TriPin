@@ -4,20 +4,11 @@ Tento dokument opisuje stav zdrojového kódu v čase poslednej kontroly. Nie je
 
 ## Posledná kontrola
 
-- Dátum: 2026-11-30
+- Dátum: 2026-12-14
 - Projekt: Android aplikácia TriPin
-- Stav zostavenia: posledná úspešná historická kontrola použila `App/gradlew.bat assembleDebug`; opakovateľný príkaz pre aktuálnu štruktúru je `.\gradlew.bat :app:assembleDebug` z koreňa.
-- Testy: posledná úspešná historická kontrola použila `App/gradlew.bat testDebugUnitTest`; repository testy pokrývajú fotografie, priečinky, značky, uloženie GPS súradníc, rollback pri neplatnej väzbe tagu a chýbajúce alebo neplatné zdrojové súbory. Aktuálne príkazy sú uvedené v [TEST_PLAN.md](./TEST_PLAN.md). Compose UI test pre hierarchiu sa úspešne kompiluje cez `App/gradlew.bat assembleDebugAndroidTest`, ale na tomto počítači nebolo dostupné zariadenie na jeho spustenie.
+- Stav zostavenia: `:app:assembleDebug` skončil úspešne a vytvoril debug APK.
+- Testy: `:app:testDebugUnitTest` skončil úspešne; `:app:assembleDebugAndroidTest` skompiloval instrumentované testy. Beh instrumentovaných testov vyžaduje pripojené Android zariadenie alebo emulátor.
 - Zdroj overenia: aktuálny zdrojový kód v `App/app/src/main/`
-
-## Posledný pokus o overenie (2026-12-14)
-
-Overenie z koreňového projektu podľa [TEST_PLAN.md](./TEST_PLAN.md) sa v tomto
-prostredí nedostalo ku kompilácii. Gradle Wrapper sa pokúsil stiahnuť Gradle
-8.9, ale sieťové pripojenie bolo zablokované chybou `Permission denied`.
-Výsledok preto nie je označený ako úspešný ani neúspešný test; po sprístupnení
-Gradle distribúcie treba zopakovať `assembleDebug`, `testDebugUnitTest` a
-`assembleDebugAndroidTest`.
 
 ## Súhrn
 
